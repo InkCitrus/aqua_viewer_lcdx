@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { StopFill } from 'react-bootstrap-icons';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { api } from '@/lib/api/client';
+import { customMusicStore, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { notice } from '@/lib/message';
+import { useStore } from '@/lib/store'; // LCDX custom-charts
 import { getCurrentUser } from '@/lib/user';
 import { maiAssetsHost, enableImages } from '@/lib/utils';
+import { CustomChartDetailButton } from './custom-charts/CustomChartDetailButton'; // LCDX custom-charts
 import type {
   Maimai2Music,
   Maimai2SongRanking,
@@ -22,10 +25,6 @@ const DIFFICULTIES: Record<number, { color: string; name: string }> = {
   4: { color: 'color-remaster', name: 'Re:Master' },
   5: { color: 'color-utage', name: 'UTAGE' },
 };
-
-function jacketId(input: number): string {
-  return input.toString().slice(-4).padStart(6, '0');
-}
 
 function achievement(value: number): string {
   return (value / 10_000).toFixed(4);
@@ -60,6 +59,7 @@ export function Maimai2SongDetail({
   const [songData, setSongData] = useState<Record<number, Maimai2SongRecord>>({});
   const [ranking, setRanking] = useState<Maimai2SongRanking[]>([]);
   const [currentDiffTab, setCurrentDiffTab] = useState(3);
+  useStore(customMusicStore); // LCDX custom-charts
 
   useEffect(() => {
     if (selectedMusic) setRenderedMusic(selectedMusic);
@@ -160,7 +160,7 @@ export function Maimai2SongDetail({
         ...(music.details[4] ? [{ label: 'Re:M', level: 4 }] : []),
       ];
   const selectedDetail = music.details[currentDiffTab];
-  const jacket = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(music.musicId)}.webp`;
+  const jacket = resolveMai2Jacket(music.musicId); // LCDX custom-charts
 
   function selectDifficulty(level: number) {
     setCurrentDiffTab(level);
@@ -221,6 +221,7 @@ export function Maimai2SongDetail({
               <span className="card-subtitle music-artistName ms-4" style={{ fontSize: 12 }}>
                 {music.artistName}
               </span>
+              <CustomChartDetailButton musicId={music.musicId} onNavigate={requestClose} /> {/* LCDX custom-charts */}
               <hr className="mb-0" />
             </div>
           </div>

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { dbGetAll } from '@/lib/db/db';
+import { getAllMaimai2Music, resolveMai2Jacket, type SongListScope } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { preloadStates } from '@/lib/db/preload';
 import { notice } from '@/lib/message';
 import { useStore } from '@/lib/store';
 import { maiAssetsHost, enableImages } from '@/lib/utils';
+import { CustomChartScopeTabs } from './custom-charts/CustomChartScopeTabs'; // LCDX custom-charts
+import { CustomChartVersionFilter } from './custom-charts/CustomChartVersionFilter'; // LCDX custom-charts
 import { Maimai2Pagination } from './Maimai2Pagination';
 import { Maimai2SongDetail } from './Maimai2SongDetail';
 import type { Maimai2Music } from './models';
@@ -55,10 +57,6 @@ const VERSIONS = [
 
 const SORT_OPTIONS = ['Add Version', 'Re:Master', 'Master', 'Expert', 'Advanced', 'Basic', 'ID'] as const;
 
-function jacketId(input: number): string {
-  return input.toString().slice(-4).padStart(6, '0');
-}
-
 function badgeType(musicId: number): 'sd' | 'dx' | 'utage' {
   const value = musicId.toString();
   if (value.length <= 4) return 'sd';
@@ -92,28 +90,26 @@ export function Maimai2SongListPage() {
   const [descending, setDescending] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [detailMusic, setDetailMusic] = useState<Maimai2Music | null>(null);
+  const [scope, setScope] = useState<SongListScope>('all'); // LCDX custom-charts
+  const [customVersionIds, setCustomVersionIds] = useState<number[]>([]); // LCDX custom-charts
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const catalogReady = catalogStates.maimai2Music === 'OK';
 
   useEffect(() => {
-    if (!catalogReady) return;
+    if (!catalogReady && scope !== 'custom') return;
     let active = true;
-    void dbGetAll<Maimai2Music>('maimai2Music')
-      .then((items) => active && setSongs(items.filter((song) => song && Number.isFinite(song.musicId)).map((song) => ({
-        ...song,
-        name: typeof song.name === 'string' ? song.name : '',
-        artistName: typeof song.artistName === 'string' ? song.artistName : '',
-        details: Array.isArray(song.details) ? song.details : [],
-      }))))
+    void getAllMaimai2Music(scope) // LCDX custom-charts
+      .then((items) => active && setSongs(items))
       .catch(() => active && notice(t('Maimai2.SongListPage.LoadFailed')));
     return () => {
       active = false;
     };
-  }, [catalogReady]);
+  }, [catalogReady, scope]);
 
   const filteredSongs = useMemo(() => {
     const genreIds = GENRES.filter((_, index) => genreChecked[index]).map((item) => item.id);
-    const versionIds = VERSIONS.map((_, index) => index).filter((index) => versionChecked[index]);
+    const officialVersionIds = VERSIONS.map((_, index) => index).filter((index) => versionChecked[index]);
+    const versionIds = [...officialVersionIds, ...customVersionIds]; // LCDX custom-charts
     const query = searchTerm.toLowerCase();
     const result = songs.filter(
       (song) =>
@@ -135,7 +131,7 @@ export function Maimai2SongListPage() {
         ? (right.romVersion ?? 0) - (left.romVersion ?? 0)
         : (left.romVersion ?? 0) - (right.romVersion ?? 0),
     );
-  }, [descending, genreChecked, searchTerm, songs, sortOption, versionChecked]);
+  }, [customVersionIds, descending, genreChecked, searchTerm, songs, sortOption, versionChecked]); // LCDX custom-charts
 
   useEffect(() => {
     const pages = Math.max(1, Math.ceil(filteredSongs.length / PAGE_SIZE));
@@ -166,6 +162,8 @@ export function Maimai2SongListPage() {
         totalItems={filteredSongs.length}
         onPageChange={setCurrentPage}
       />
+
+      <CustomChartScopeTabs value={scope} onChange={(next) => { setScope(next); setCurrentPage(1); }} /> {/* LCDX custom-charts */}
 
       <div className="accordion mb-2" id="Filter">
         <div className="accordion-item">
@@ -247,6 +245,17 @@ export function Maimai2SongListPage() {
                     </label>
                   </div>
                 ))}
+                {/* LCDX custom-charts */}
+                {scope !== 'official' && (
+                  <CustomChartVersionFilter
+                    selectedIds={customVersionIds}
+                    onToggle={(id) =>
+                      setCustomVersionIds((prev) =>
+                        prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+                      )
+                    }
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -332,7 +341,7 @@ export function Maimai2SongListPage() {
                 {enableImages && (
                   <img
                     className="position-absolute rounded-start"
-                    src={`${maiAssetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(song.musicId)}.webp`}
+                    src={resolveMai2Jacket(song.musicId)} // LCDX custom-charts
                     onError={imageFallback}
                     alt={song.name}
                   />

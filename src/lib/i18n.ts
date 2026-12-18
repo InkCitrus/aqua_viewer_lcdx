@@ -3,6 +3,9 @@ import { initReactI18next } from 'react-i18next';
 import { createStore } from '@/lib/store';
 import en from '@/i18n/en.json';
 import zh from '@/i18n/zh.json';
+// LCDX custom-charts
+import customChartsEn from '@/i18n/custom-charts.en.json';
+import customChartsZh from '@/i18n/custom-charts.zh.json';
 
 /** 等价旧版 language.service.ts + ngx-translate（直接复用原 en/zh 资源，{{}} 插值兼容） */
 
@@ -48,8 +51,8 @@ export function setLang(lang: string) {
 
 void i18next.use(initReactI18next).init({
   resources: {
-    en: { translation: en },
-    zh: { translation: zh },
+    en: { translation: en, customCharts: customChartsEn }, // LCDX custom-charts
+    zh: { translation: zh, customCharts: customChartsZh }, // LCDX custom-charts
   },
   lng: getCurrentLang(),
   fallbackLng: 'en',

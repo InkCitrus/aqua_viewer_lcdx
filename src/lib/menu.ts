@@ -1,5 +1,5 @@
 import { getAccount } from '@/lib/auth/account';
-import { getBotPermission } from '@/lib/botPermission';
+import { ADMIN_PERMISSION, getBotPermission } from '@/lib/botPermission'; // LCDX custom-charts
 import type { User } from '@/lib/models';
 
 /** 等价旧版 menu.service.ts */
@@ -20,6 +20,8 @@ export interface Menu {
   requiredBotPermission?: number;
   /** dxnum 页门控：仅已绑定卡片（`user.cards.length > 0`）的用户可见 —— 不再依赖权限组 */
   requiresBoundCard?: boolean;
+  /** LCDX custom-charts：仅谱面审核团队（LCDX_Fumen_Team）或管理员可见 */
+  requiredFumenTeam?: boolean;
 }
 
 /** 绑卡判定（与 `src/lib/auth/auth.ts:30` 的「无卡用户引导」同口径） */
@@ -59,6 +61,9 @@ export const menu = new Map<string, Menu[]>([
       // 玩家二维码：登录后可见（无卡用户进入后由页面给出绑定提示，故不做绑卡门控）
       { id: 17, name: 'PlayerQr', url: 'mai2/playerqr', displayCondition: DisplayCondition.AfterLogin },
       { id: 6, name: 'MusicList', url: 'mai2/songlist', displayCondition: DisplayCondition.Always },
+      // LCDX custom-charts
+      { id: 18, name: 'customCharts:Sidebar.CustomCharts', url: 'mai2/custom-charts', displayCondition: DisplayCondition.AfterLogin },
+      { id: 19, name: 'customCharts:Sidebar.CustomChartReview', url: 'mai2/custom-charts/review', displayCondition: DisplayCondition.AfterLogin, requiredFumenTeam: true },
       { id: 1, name: 'Setting', url: 'mai2/setting', displayCondition: DisplayCondition.HasProfile },
     ],
   ],
@@ -79,6 +84,11 @@ export function showItem(game: string, item: Menu, user: User | null): boolean {
         return state.hasManage;
       }
       return state.permission >= item.requiredBotPermission;
+    }
+    // LCDX custom-charts
+    if (item.requiredFumenTeam) {
+      const state = getBotPermission();
+      return state.isFumenTeam || state.permission >= ADMIN_PERMISSION;
     }
     return true;
   } else if (item.displayCondition === DisplayCondition.HasProfile && user?.games?.includes(game)) {

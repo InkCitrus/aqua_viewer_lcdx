@@ -124,6 +124,7 @@ async function perform(
   params?: QueryParams,
   body?: unknown,
   base: string = API_SERVER,
+  extraHeaders?: Record<string, string>, // LCDX custom-charts
 ): Promise<any> {
   const url = buildUrl(path, params, base);
   const isRefreshCall = path === 'api/auth/refresh';
@@ -131,7 +132,11 @@ async function perform(
   try {
     let resp = await fetch(url, {
       method,
-      headers: { ...authHeaders(), ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+      headers: {
+        ...authHeaders(),
+        ...(extraHeaders ?? {}),
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 
@@ -142,7 +147,11 @@ async function perform(
           await refreshAccessToken(account);
           resp = await fetch(url, {
             method,
-            headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+            headers: {
+              ...authHeaders(),
+              ...(extraHeaders ?? {}),
+              ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+            },
             body: body !== undefined ? JSON.stringify(body) : undefined,
           });
         } catch {
@@ -182,11 +191,15 @@ export const api = {
  * 响应信封与主站一致（ApiResponse），isOk() 可直接使用。
  */
 export const lcdx = {
-  get: (path: string, params?: QueryParams) => perform('GET', path, params, undefined, LCDX_API_SERVER),
-  post: (path: string, data?: object, params?: QueryParams) =>
-    perform('POST', path, params, data, LCDX_API_SERVER),
-  delete: (path: string, params?: QueryParams, body?: unknown) =>
-    perform('DELETE', path, params, body, LCDX_API_SERVER),
+  get: (path: string, params?: QueryParams, extraHeaders?: Record<string, string>) =>
+    perform('GET', path, params, undefined, LCDX_API_SERVER, extraHeaders),
+  post: (path: string, data?: object, params?: QueryParams, extraHeaders?: Record<string, string>) =>
+    perform('POST', path, params, data, LCDX_API_SERVER, extraHeaders),
+  put: (path: string, data?: object, params?: QueryParams, extraHeaders?: Record<string, string>) => // LCDX custom-charts
+    perform('PUT', path, params, data, LCDX_API_SERVER, extraHeaders),
+  delete: (path: string, params?: QueryParams, body?: unknown, extraHeaders?: Record<string, string>) =>
+    perform('DELETE', path, params, body, LCDX_API_SERVER, extraHeaders),
+  getHost: () => LCDX_API_SERVER, // LCDX custom-charts
 };
 
 // ---- 主动刷新调度（等价 TokenInterceptor.rescheduleRefresh） ----

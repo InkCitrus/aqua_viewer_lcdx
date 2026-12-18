@@ -56,6 +56,7 @@ import { Maimai2ServerMissionsPage } from '@/features/mai2/Maimai2ServerMissions
 import { Maimai2PointExchangesPage } from '@/features/mai2/Maimai2PointExchangesPage';
 import { Maimai2CirclePage } from '@/features/mai2/Maimai2CirclePage';
 import { Maimai2FestaPage } from '@/features/mai2/Maimai2FestaPage';
+import { customChartRoutes } from '@/features/mai2/custom-charts/routes'; // LCDX custom-charts
 import { ChuniV2ProfilePage } from '@/features/chuni/ChuniV2ProfilePage';
 import { ChuniV2UserRankingPage } from '@/features/chuni/ChuniV2UserRankingPage';
 import { ChuniV2RatingPage } from '@/features/chuni/ChuniV2RatingPage';
@@ -306,6 +307,7 @@ export const router = createBrowserRouter([
             ),
             handle: { title: 'Maimai2.DxnumPage.Title' },
           },
+          ...customChartRoutes, // LCDX custom-charts
         ],
       },
 

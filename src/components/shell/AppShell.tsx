@@ -109,7 +109,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   className={'link-btn rounded' + (isActive(item.url) ? ' active' : '')}
                   onClick={() => go(item.url)}
                 >
-                  {t('App.Sidebar.' + item.name)}
+                  {t(item.name.includes(':') ? item.name : 'App.Sidebar.' + item.name)} {/* LCDX custom-charts */}
                 </a>
               </li>
             ) : null,

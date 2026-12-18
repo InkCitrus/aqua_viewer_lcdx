@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lcdx } from '@/lib/api/client';
-import { dbGetByKey } from '@/lib/db/db';
+import { getMaimai2MusicById, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { preloadStates } from '@/lib/db/preload';
 import { formatNumber } from '@/lib/format';
 import { notice } from '@/lib/message';
@@ -19,10 +19,6 @@ const rankIcons = ['sp', 'ss', 'ssp', 'sss', 'sssp'] as const;
 const RANKS = [980000, 990000, 995000, 1000000, 1005000] as const;
 
 type PoolKey = 'b35' | 'b15';
-
-function jacketId(input: number): string {
-  return input.toString().slice(-4).padStart(6, '0');
-}
 
 function imageFallback(event: React.SyntheticEvent<HTMLImageElement>) {
   const fallback = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
@@ -127,7 +123,7 @@ function RatingRecord({ item, index, onOpen }: {
         <div className="hstack">
           <img
             className="jacket rounded-start"
-            src={`${maiAssetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(item.musicId)}.webp`}
+            src={resolveMai2Jacket(item.musicId)} // LCDX custom-charts
             onError={imageFallback}
             alt=""
           />
@@ -168,7 +164,7 @@ async function loadPools(aimeId: string): Promise<Maimai2RatingPool> {
 async function toItems(entries: Maimai2RatingEntry[]): Promise<Maimai2RatingItem[]> {
   return Promise.all(
     entries.map(async (entry) => {
-      const music = await dbGetByKey<Maimai2Music>('maimai2Music', entry.musicId);
+      const music = await getMaimai2MusicById(entry.musicId); // LCDX custom-charts
       return {
         musicId: entry.musicId,
         level: entry.level,

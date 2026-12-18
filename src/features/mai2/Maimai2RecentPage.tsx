@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api/client';
-import { dbGetByKey } from '@/lib/db/db';
+import { getMaimai2MusicById, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { preloadStates } from '@/lib/db/preload';
 import { notice } from '@/lib/message';
 import { useStore } from '@/lib/store';
@@ -26,10 +26,6 @@ const difficultyClasses = [
   'difficulty-master',
   'difficulty-remaster',
 ] as const;
-
-function jacketId(input: number): string {
-  return input.toString().slice(-4).padStart(6, '0');
-}
 
 function imageFallback(event: React.SyntheticEvent<HTMLImageElement>) {
   const fallback = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
@@ -145,7 +141,7 @@ export function Maimai2RecentPage() {
         const rows = await Promise.all(
           (data.content ?? []).map(async (item) => ({
             ...item,
-            songInfo: await dbGetByKey<Maimai2Music>('maimai2Music', item.musicId),
+            songInfo: await getMaimai2MusicById(item.musicId), // LCDX custom-charts
           })),
         );
         if (!active) return;
@@ -183,7 +179,7 @@ export function Maimai2RecentPage() {
                     {enableImages && (
                       <img
                         className="song-jacket cover-full"
-                        src={`${maiAssetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(item.musicId)}.webp`}
+                        src={resolveMai2Jacket(item.musicId)} // LCDX custom-charts
                         onError={imageFallback}
                         alt=""
                       />

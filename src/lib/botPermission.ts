@@ -1,4 +1,5 @@
 import { lcdx } from '@/lib/api/client';
+import { clearCustomMusic } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { isOk } from '@/lib/models';
 import { createStore, useStore } from '@/lib/store';
 
@@ -41,6 +42,12 @@ export interface LcdxPermissionState {
   /** EP-01 响应携带的成员 QQ（LCDXMemberPermissions.QQNumber）；探测未完成/失败为 null */
   qqNumber: number | null;
   hasManage: boolean;
+  // LCDX custom-charts
+  userRole: number;
+  isFumenTeam: boolean;
+  hasRole: boolean;
+  displayName: string | null;
+  needsRegistration: boolean;
   loaded: boolean;
 }
 
@@ -48,6 +55,12 @@ const INITIAL_STATE: LcdxPermissionState = {
   permission: 0,
   qqNumber: null,
   hasManage: false,
+  // LCDX custom-charts
+  userRole: 0,
+  isFumenTeam: false,
+  hasRole: false,
+  displayName: null,
+  needsRegistration: false,
   loaded: false,
 };
 
@@ -83,18 +96,46 @@ export function loadBotPermission(userName: string): void {
   void Promise.allSettled([
     lcdx.get(`lcdx/cabinet/permission/${encoded}`),
     lcdx.get(`lcdx/cabinet/manage-access/${encoded}`),
-  ]).then(([permissionResult, manageResult]) => {
+    lcdx.get('lcdx/custom-charts/my-role', { userName }), // LCDX custom-charts
+  ]).then(([permissionResult, manageResult, roleResult]) => {
     if (generation !== permissionGeneration) return;
     const permission = permissionResult.status === 'fulfilled' && isOk(permissionResult.value)
       ? permissionResult.value.data : null;
     const manage = manageResult.status === 'fulfilled' && isOk(manageResult.value)
       ? manageResult.value.data : null;
+    const roleData = roleResult.status === 'fulfilled' && isOk(roleResult.value)
+      ? roleResult.value.data : null;
     botPermissionStore.set({
       permission: permission?.permission ?? 0,
       qqNumber: permission?.qqNumber ?? null,
       hasManage: !!manage?.hasManage,
+      userRole: roleData?.role ?? 0, // LCDX custom-charts
+      isFumenTeam: !!roleData?.isFumenTeam, // LCDX custom-charts
+      hasRole: !!roleData?.hasRole, // LCDX custom-charts
+      displayName: roleData?.displayName ?? null, // LCDX custom-charts
+      needsRegistration: roleData ? !!roleData.needsRegistration : false, // LCDX custom-charts
       loaded: true,
     });
+  });
+}
+
+// LCDX custom-charts: 注册或修改社区显示名称后同步更新内存权限态
+export function setBotUserRoleProfile(profile: {
+  role: number;
+  isFumenTeam: boolean;
+  hasRole: boolean;
+  displayName: string | null;
+  needsRegistration: boolean;
+}): void {
+  const current = botPermissionStore.get();
+  botPermissionStore.set({
+    ...current,
+    userRole: profile.role,
+    isFumenTeam: profile.isFumenTeam,
+    hasRole: profile.hasRole,
+    displayName: profile.displayName,
+    needsRegistration: profile.needsRegistration,
+    loaded: true,
   });
 }
 
@@ -102,6 +143,7 @@ export function loadBotPermission(userName: string): void {
 export function clearBotPermission(): void {
   permissionGeneration++;
   permissionUser = null;
+  clearCustomMusic(); // LCDX custom-charts
   botPermissionStore.set(INITIAL_STATE);
 }
 

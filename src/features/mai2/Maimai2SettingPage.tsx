@@ -6,6 +6,7 @@ import { translate } from '@/lib/i18n';
 import { notice } from '@/lib/message';
 import { isOk, StatusCode } from '@/lib/models';
 import { getCurrentUser, loadUser } from '@/lib/user';
+import { LcdxCommunityNameCard } from './custom-charts/LcdxCommunityNameCard'; // LCDX custom-charts
 import type { DisplayMaimai2Profile } from './models';
 import './Maimai2SettingPage.css';
 
@@ -425,6 +426,7 @@ export function Maimai2SettingPage() {
           )}
         </>
       )}
+      <LcdxCommunityNameCard /> {/* LCDX custom-charts */}
       {profile && (
         <>
           <div className="card mb-3">

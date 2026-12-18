@@ -28,3 +28,4 @@ Thumbs.db
 # 本地开发临时目录
 /.vs
 .omc/
+/.angular
