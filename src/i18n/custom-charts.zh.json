@@ -214,7 +214,7 @@
   },
   "Common": {
     "LoadFailed": "加载失败，请稍后重试",
-    "NoFumenTeamPermission": "需要谱面审核团队（LCDX_Fumen_Team）或管理员权限",
+    "NoFumenTeamPermission": "需要谱面审核团队（LCDX_Fumen_Team）角色权限",
     "Seconds": "{{count}} 秒"
   }
 }

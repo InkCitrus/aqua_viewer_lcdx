@@ -214,7 +214,7 @@
   },
   "Common": {
     "LoadFailed": "Failed to load data",
-    "NoFumenTeamPermission": "Requires Fumen Team (LCDX_Fumen_Team) or Admin permission",
+    "NoFumenTeamPermission": "Requires Fumen Team (LCDX_Fumen_Team) role permission",
     "Seconds": "{{count}}s"
   }
 }

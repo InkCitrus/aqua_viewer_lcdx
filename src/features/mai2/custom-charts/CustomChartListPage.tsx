@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Maimai2Pagination } from '@/features/mai2/Maimai2Pagination';
-import { ADMIN_PERMISSION, useBotPermission } from '@/lib/botPermission';
+import { useBotPermission } from '@/lib/botPermission';
 import { customChartsApi } from '@/lib/customCharts/api';
 import {
   CHART_PACKAGE_STATUS,
@@ -23,7 +23,7 @@ export function CustomChartListPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const permission = useBotPermission();
-  const isReviewer = permission.isFumenTeam || permission.permission >= ADMIN_PERMISSION;
+  const isReviewer = permission.isFumenTeam;
 
   const [items, setItems] = useState<CustomChartSummary[]>([]);
   const [totalCount, setTotalCount] = useState(0);

@@ -1,5 +1,5 @@
 import { getAccount } from '@/lib/auth/account';
-import { ADMIN_PERMISSION, getBotPermission } from '@/lib/botPermission'; // LCDX custom-charts
+import { getBotPermission } from '@/lib/botPermission'; // LCDX custom-charts
 import type { User } from '@/lib/models';
 
 /** 等价旧版 menu.service.ts */
@@ -20,7 +20,7 @@ export interface Menu {
   requiredBotPermission?: number;
   /** dxnum 页门控：仅已绑定卡片（`user.cards.length > 0`）的用户可见 —— 不再依赖权限组 */
   requiresBoundCard?: boolean;
-  /** LCDX custom-charts：仅谱面审核团队（LCDX_Fumen_Team）或管理员可见 */
+  /** LCDX custom-charts：仅谱面审核团队（LCDX_Fumen_Team）可见 */
   requiredFumenTeam?: boolean;
 }
 
@@ -88,7 +88,7 @@ export function showItem(game: string, item: Menu, user: User | null): boolean {
     // LCDX custom-charts
     if (item.requiredFumenTeam) {
       const state = getBotPermission();
-      return state.isFumenTeam || state.permission >= ADMIN_PERMISSION;
+      return state.isFumenTeam;
     }
     return true;
   } else if (item.displayCondition === DisplayCondition.HasProfile && user?.games?.includes(game)) {

@@ -148,9 +148,10 @@ function jacketId(input: number): string {
 }
 
 export function resolveMai2Jacket(musicId: number): string {
-  const meta = customMusicStore.get().meta.get(musicId);
-  if (meta?.coverUrl) {
-    return resolveLcdxAssetUrl(meta.coverUrl);
-  }
   return `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(musicId)}.webp`;
+}
+
+export function resolveCustomJacketFallback(musicId: number): string | null {
+  const meta = customMusicStore.get().meta.get(musicId);
+  return meta?.coverUrl ? resolveLcdxAssetUrl(meta.coverUrl) : null;
 }

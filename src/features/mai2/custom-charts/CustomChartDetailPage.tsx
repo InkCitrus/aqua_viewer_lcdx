@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BoxArrowUpRight, Clipboard } from 'react-bootstrap-icons';
 import { customChartsApi, resolveLcdxAssetUrl } from '@/lib/customCharts/api';
+import { resolveMai2Jacket } from '@/lib/customCharts/customMusic';
 import {
   CHART_REVIEW_STATUS,
   formatDuration,
@@ -23,6 +24,20 @@ import { SubmitChartModal } from './SubmitChartModal';
 import './custom-charts.css';
 
 const FALLBACK_COVER = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
+
+function handleCustomCoverError(img: HTMLImageElement, apiFallbackUrl: string | null) {
+  if (apiFallbackUrl && img.dataset.fallbackStep !== 'api' && img.dataset.fallbackStep !== 'default') {
+    img.dataset.fallbackStep = 'api';
+    if (img.src !== apiFallbackUrl) {
+      img.src = apiFallbackUrl;
+      return;
+    }
+  }
+  img.dataset.fallbackStep = 'default';
+  if (img.src !== FALLBACK_COVER) {
+    img.src = FALLBACK_COVER;
+  }
+}
 
 export function CustomChartDetailPage() {
   const { t } = useTranslation();
@@ -240,10 +255,10 @@ export function CustomChartDetailPage() {
         <div className="card mb-3">
           <div className="card-body d-flex flex-column flex-md-row gap-4">
             <img
-              src={resolveLcdxAssetUrl(songDetail.coverUrl) || FALLBACK_COVER}
-              onError={(e) => {
-                if (e.currentTarget.src !== FALLBACK_COVER) e.currentTarget.src = FALLBACK_COVER;
-              }}
+              src={resolveMai2Jacket(songDetail.musicId)}
+              onError={(e) =>
+                handleCustomCoverError(e.currentTarget, resolveLcdxAssetUrl(songDetail.coverUrl) || null)
+              }
               className="custom-chart-cover-lg"
               alt={songDetail.name}
             />
@@ -357,10 +372,17 @@ export function CustomChartDetailPage() {
       <div className="card mb-3">
         <div className="card-body d-flex flex-column flex-md-row gap-4">
           <img
-            src={resolveLcdxAssetUrl(detail.coverUrl) || FALLBACK_COVER}
-            onError={(e) => {
-              if (e.currentTarget.src !== FALLBACK_COVER) e.currentTarget.src = FALLBACK_COVER;
-            }}
+            src={
+              detail.musicId != null
+                ? resolveMai2Jacket(detail.musicId)
+                : resolveLcdxAssetUrl(detail.coverUrl) || FALLBACK_COVER
+            }
+            onError={(e) =>
+              handleCustomCoverError(
+                e.currentTarget,
+                detail.musicId != null ? resolveLcdxAssetUrl(detail.coverUrl) || null : null,
+              )
+            }
             className="custom-chart-cover-lg"
             alt={detail.title}
           />

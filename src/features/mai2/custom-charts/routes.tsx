@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Navigate, useLocation, type RouteObject } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getAccount } from '@/lib/auth/account';
-import { ADMIN_PERMISSION, useBotPermission } from '@/lib/botPermission';
+import { useBotPermission } from '@/lib/botPermission';
 import { notice } from '@/lib/message';
 import { CustomChartDetailPage } from './CustomChartDetailPage';
 import { CustomChartListPage } from './CustomChartListPage';
@@ -14,7 +14,7 @@ export function RequireFumenTeam({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const account = getAccount();
   const permission = useBotPermission();
-  const allowed = permission.isFumenTeam || permission.permission >= ADMIN_PERMISSION;
+  const allowed = permission.isFumenTeam;
   const denied = Boolean(account) && permission.loaded && !allowed;
 
   useEffect(() => {
