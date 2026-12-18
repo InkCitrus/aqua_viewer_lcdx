@@ -76,6 +76,10 @@
     "EditChart": "编辑 / 重新提交",
     "ReviewerEditChart": "编辑自制谱字段",
     "EditCustomSong": "编辑乐曲对象字段",
+    "ClaimSongOwner": "认领 / 绑定归属 QQ",
+    "OwnerLabel": "谱面归属认领",
+    "Unclaimed": "未认领",
+    "OwnerNoEmailHint": "（该账号尚未绑定邮箱，无法接收评论提醒）",
     "SubmitterNote": "谱师备注",
     "NoNote": "无备注",
     "Levels": "难度标级",
@@ -211,6 +215,18 @@
   },
   "SongList": {
     "CustomVersionsTitle": "自制谱版本"
+  },
+  "ClaimOwnerModal": {
+    "Title": "认领老自制谱 / 绑定归属 QQ",
+    "Description": "将此自制谱曲目绑定到指定用户的 QQ 号，此后该谱面收到玩家评论时将向 <QQ号>@qq.com 发送邮件提醒。",
+    "QqLabel": "归属用户 QQ 号",
+    "QqPlaceholder": "请输入已注册账号的 QQ 号",
+    "InvalidQq": "请输入有效的正整数 QQ 号",
+    "Save": "确认绑定",
+    "Unclaim": "解除认领",
+    "Cancel": "取消",
+    "ClaimSuccess": "已绑定谱面归属 QQ",
+    "UnclaimSuccess": "已解除谱面归属绑定"
   },
   "Common": {
     "LoadFailed": "加载失败，请稍后重试",

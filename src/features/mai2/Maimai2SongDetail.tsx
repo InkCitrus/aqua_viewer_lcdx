@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { StopFill } from 'react-bootstrap-icons';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { api } from '@/lib/api/client';
-import { customMusicStore, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
+import { customMusicStore, handleMai2JacketError, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { notice } from '@/lib/message';
 import { useStore } from '@/lib/store'; // LCDX custom-charts
 import { getCurrentUser } from '@/lib/user';
-import { maiAssetsHost, enableImages } from '@/lib/utils';
+import { enableImages } from '@/lib/utils'; // LCDX custom-charts
 import { CustomChartDetailButton } from './custom-charts/CustomChartDetailButton'; // LCDX custom-charts
 import type {
   Maimai2Music,
@@ -33,11 +33,6 @@ function achievement(value: number): string {
 function totalCombo(detail: Maimai2Music['details'][number]): number {
   if (!detail) return 0;
   return detail.tapCount + detail.holdCount + detail.slideCount + detail.breakCount + detail.touchCount;
-}
-
-function imageFallback(event: React.SyntheticEvent<HTMLImageElement>) {
-  const fallback = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
-  if (event.currentTarget.src !== fallback) event.currentTarget.src = fallback;
 }
 
 const SHEET_EXIT_DURATION_MS = 300;
@@ -212,7 +207,7 @@ export function Maimai2SongDetail({
               <img
                 className="card-img mb-3 music-img sm ms-4 mt-4 rounded"
                 src={jacket}
-                onError={imageFallback}
+                onError={(e) => handleMai2JacketError(e, music.musicId)} // LCDX custom-charts
                 alt=""
               />
             )}
@@ -369,7 +364,7 @@ export function Maimai2SongDetail({
                             {index < 3 ? (
                               <img
                                 className="medal"
-                                src={`${maiAssetsHost}assets/${['gold', 'silver', 'bronze'][index]}-medal.svg`}
+                                src={`/assets/${['gold', 'silver', 'bronze'][index]}-medal.svg`} // LCDX custom-charts
                                 alt=""
                               />
                             ) : (

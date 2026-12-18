@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import type { SongListScope } from '@/lib/customCharts/customMusic';
 
 const SCOPES: Array<{ value: SongListScope; labelKey: string }> = [
-  { value: 'all', labelKey: 'customCharts:Scope.All' },
   { value: 'official', labelKey: 'customCharts:Scope.Official' },
   { value: 'custom', labelKey: 'customCharts:Scope.Custom' },
 ];

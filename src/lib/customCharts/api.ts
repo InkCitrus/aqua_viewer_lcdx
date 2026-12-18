@@ -98,6 +98,12 @@ export const customChartsApi = {
   ): Promise<ApiResponse<CustomSongDetail>> =>
     lcdx.put(`lcdx/custom-charts/songs/${musicId}`, body, undefined, callerHeader()),
 
+  claimSongOwner: (
+    musicId: number,
+    ownerQQ: number | null,
+  ): Promise<ApiResponse<CustomSongDetail>> =>
+    lcdx.put(`lcdx/custom-charts/songs/${musicId}/owner`, { ownerQQ }, undefined, callerHeader()),
+
   getComments: (
     id: number,
     page: number,

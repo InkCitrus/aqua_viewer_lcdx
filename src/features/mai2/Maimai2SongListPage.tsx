@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getAllMaimai2Music, resolveMai2Jacket, type SongListScope } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
+import { getAllMaimai2Music, handleMai2JacketError, resolveMai2Jacket, type SongListScope } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { preloadStates } from '@/lib/db/preload';
 import { notice } from '@/lib/message';
 import { useStore } from '@/lib/store';
-import { maiAssetsHost, enableImages } from '@/lib/utils';
+import { enableImages } from '@/lib/utils'; // LCDX custom-charts
 import { CustomChartScopeTabs } from './custom-charts/CustomChartScopeTabs'; // LCDX custom-charts
 import { CustomChartVersionFilter } from './custom-charts/CustomChartVersionFilter'; // LCDX custom-charts
 import { Maimai2Pagination } from './Maimai2Pagination';
@@ -71,11 +71,6 @@ function compareLevel(index: number, descending: boolean) {
   };
 }
 
-function imageFallback(event: React.SyntheticEvent<HTMLImageElement>) {
-  const fallback = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
-  if (event.currentTarget.src !== fallback) event.currentTarget.src = fallback;
-}
-
 /** Equivalent to the legacy maimai2-songlist component. */
 export function Maimai2SongListPage() {
   const { t } = useTranslation();
@@ -90,7 +85,7 @@ export function Maimai2SongListPage() {
   const [descending, setDescending] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [detailMusic, setDetailMusic] = useState<Maimai2Music | null>(null);
-  const [scope, setScope] = useState<SongListScope>('all'); // LCDX custom-charts
+  const [scope, setScope] = useState<SongListScope>('official'); // LCDX custom-charts
   const [customVersionIds, setCustomVersionIds] = useState<number[]>([]); // LCDX custom-charts
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const catalogReady = catalogStates.maimai2Music === 'OK';
@@ -163,7 +158,7 @@ export function Maimai2SongListPage() {
         onPageChange={setCurrentPage}
       />
 
-      <CustomChartScopeTabs value={scope} onChange={(next) => { setScope(next); setCurrentPage(1); }} /> {/* LCDX custom-charts */}
+      <CustomChartScopeTabs value={scope} onChange={(next) => { setScope(next); setCurrentPage(1); if (next === 'official') setCustomVersionIds([]); }} /> {/* LCDX custom-charts */}
 
       <div className="accordion mb-2" id="Filter">
         <div className="accordion-item">
@@ -342,7 +337,7 @@ export function Maimai2SongListPage() {
                   <img
                     className="position-absolute rounded-start"
                     src={resolveMai2Jacket(song.musicId)} // LCDX custom-charts
-                    onError={imageFallback}
+                    onError={(e) => handleMai2JacketError(e, song.musicId)} // LCDX custom-charts
                     alt={song.name}
                   />
                 )}

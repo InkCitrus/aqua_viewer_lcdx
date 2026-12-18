@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lcdx } from '@/lib/api/client';
-import { getMaimai2MusicById, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
+import { getMaimai2MusicById, handleMai2JacketError, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { preloadStates } from '@/lib/db/preload';
 import { formatNumber } from '@/lib/format';
 import { notice } from '@/lib/message';
@@ -19,11 +19,6 @@ const rankIcons = ['sp', 'ss', 'ssp', 'sss', 'sssp'] as const;
 const RANKS = [980000, 990000, 995000, 1000000, 1005000] as const;
 
 type PoolKey = 'b35' | 'b15';
-
-function imageFallback(event: React.SyntheticEvent<HTMLImageElement>) {
-  const fallback = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
-  if (event.currentTarget.src !== fallback) event.currentTarget.src = fallback;
-}
 
 /** 抄自游戏 DB/RatingTableIDEnum.cs 的 23 行系数表：(达成率阈值, 系数)。 */
 const ratingRecords = [
@@ -124,7 +119,7 @@ function RatingRecord({ item, index, onOpen }: {
           <img
             className="jacket rounded-start"
             src={resolveMai2Jacket(item.musicId)} // LCDX custom-charts
-            onError={imageFallback}
+            onError={(e) => handleMai2JacketError(e, item.musicId)} // LCDX custom-charts
             alt=""
           />
           {item.musicId !== 0 ? (

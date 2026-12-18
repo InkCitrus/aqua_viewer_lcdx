@@ -76,6 +76,10 @@
     "EditChart": "Edit / Resubmit",
     "ReviewerEditChart": "Edit Chart Fields",
     "EditCustomSong": "Edit Song Object",
+    "ClaimSongOwner": "Claim / Bind Owner QQ",
+    "OwnerLabel": "Chart Owner",
+    "Unclaimed": "Unclaimed",
+    "OwnerNoEmailHint": "(Account has no email bound; notifications skipped)",
     "SubmitterNote": "Submitter Note",
     "NoNote": "None",
     "Levels": "Levels",
@@ -211,6 +215,18 @@
   },
   "SongList": {
     "CustomVersionsTitle": "Custom Versions"
+  },
+  "ClaimOwnerModal": {
+    "Title": "Claim Custom Song Owner QQ",
+    "Description": "Bind this custom song to a user's QQ number so they receive email notifications at <QQ>@qq.com when players comment on this chart.",
+    "QqLabel": "Owner QQ Number",
+    "QqPlaceholder": "Enter registered account QQ number",
+    "InvalidQq": "Please enter a valid positive QQ number",
+    "Save": "Bind Owner",
+    "Unclaim": "Unclaim",
+    "Cancel": "Cancel",
+    "ClaimSuccess": "Song owner QQ bound",
+    "UnclaimSuccess": "Song ownership cleared"
   },
   "Common": {
     "LoadFailed": "Failed to load data",

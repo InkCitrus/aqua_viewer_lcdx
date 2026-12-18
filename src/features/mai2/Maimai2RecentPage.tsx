@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api/client';
-import { getMaimai2MusicById, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
+import { getMaimai2MusicById, handleMai2JacketError, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
 import { preloadStates } from '@/lib/db/preload';
 import { notice } from '@/lib/message';
 import { useStore } from '@/lib/store';
@@ -26,11 +26,6 @@ const difficultyClasses = [
   'difficulty-master',
   'difficulty-remaster',
 ] as const;
-
-function imageFallback(event: React.SyntheticEvent<HTMLImageElement>) {
-  const fallback = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
-  if (event.currentTarget.src !== fallback) event.currentTarget.src = fallback;
-}
 
 function comboIcon(status: number): string {
   return ['', 'music_icon_fc', 'music_icon_fcp', 'music_icon_ap', 'music_icon_app'][status] ?? '';
@@ -180,7 +175,7 @@ export function Maimai2RecentPage() {
                       <img
                         className="song-jacket cover-full"
                         src={resolveMai2Jacket(item.musicId)} // LCDX custom-charts
-                        onError={imageFallback}
+                        onError={(e) => handleMai2JacketError(e, item.musicId)} // LCDX custom-charts
                         alt=""
                       />
                     )}

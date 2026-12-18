@@ -142,6 +142,9 @@ export interface CustomSongDetail {
   musicData: unknown | null;
   hasSubmission: boolean;
   canEdit: boolean;
+  ownerQQ: number | null;
+  ownerUserName: string | null;
+  ownerHasEmail: boolean;
   submission: CustomChartDetail | null;
   createdAt: string;
   updatedAt: string;

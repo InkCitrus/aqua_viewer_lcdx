@@ -1,3 +1,4 @@
+import type { SyntheticEvent } from 'react';
 import { dbGetAll, dbGetByKey } from '@/lib/db/db';
 import { isOk } from '@/lib/models';
 import { createStore } from '@/lib/store';
@@ -147,6 +148,8 @@ function jacketId(input: number): string {
   return input.toString().slice(-4).padStart(6, '0');
 }
 
+const DEFAULT_JACKET = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
+
 export function resolveMai2Jacket(musicId: number): string {
   return `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(musicId)}.webp`;
 }
@@ -154,4 +157,52 @@ export function resolveMai2Jacket(musicId: number): string {
 export function resolveCustomJacketFallback(musicId: number): string | null {
   const meta = customMusicStore.get().meta.get(musicId);
   return meta?.coverUrl ? resolveLcdxAssetUrl(meta.coverUrl) : null;
+}
+
+export function handleMai2JacketError(
+  event: SyntheticEvent<HTMLImageElement>,
+  musicId: number,
+  explicitFallbackUrl?: string | null,
+): void {
+  const img = event.currentTarget;
+  const apiKey = `${musicId}:api`;
+  const defaultKey = `${musicId}:default`;
+  const loadingKey = `${musicId}:loading`;
+  const state = customMusicStore.get();
+
+  if (img.dataset.jacketFallbackKey === defaultKey) {
+    return;
+  }
+
+  const directFallback = explicitFallbackUrl ?? (state.meta.get(musicId)?.coverUrl ? resolveLcdxAssetUrl(state.meta.get(musicId)!.coverUrl) : null);
+  if (directFallback && img.dataset.jacketFallbackKey !== apiKey) {
+    img.dataset.jacketFallbackKey = apiKey;
+    if (img.src !== directFallback) {
+      img.src = directFallback;
+      return;
+    }
+  }
+
+  if (!explicitFallbackUrl && !state.loaded && img.dataset.jacketFallbackKey !== apiKey && img.dataset.jacketFallbackKey !== loadingKey) {
+    img.dataset.jacketFallbackKey = loadingKey;
+    void ensureCustomMusicLoaded().then((next) => {
+      if (!img.isConnected) return;
+      const asyncFallback = next.meta.get(musicId)?.coverUrl
+        ? resolveLcdxAssetUrl(next.meta.get(musicId)!.coverUrl)
+        : null;
+      if (asyncFallback) {
+        img.dataset.jacketFallbackKey = apiKey;
+        if (img.src !== asyncFallback) img.src = asyncFallback;
+      } else {
+        img.dataset.jacketFallbackKey = defaultKey;
+        if (img.src !== DEFAULT_JACKET) img.src = DEFAULT_JACKET;
+      }
+    });
+    return;
+  }
+
+  img.dataset.jacketFallbackKey = defaultKey;
+  if (img.src !== DEFAULT_JACKET) {
+    img.src = DEFAULT_JACKET;
+  }
 }

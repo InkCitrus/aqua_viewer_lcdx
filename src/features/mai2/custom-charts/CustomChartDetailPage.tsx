@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BoxArrowUpRight, Clipboard } from 'react-bootstrap-icons';
 import { customChartsApi, resolveLcdxAssetUrl } from '@/lib/customCharts/api';
-import { resolveMai2Jacket } from '@/lib/customCharts/customMusic';
+import { handleMai2JacketError, resolveMai2Jacket } from '@/lib/customCharts/customMusic';
 import {
   CHART_REVIEW_STATUS,
   formatDuration,
@@ -16,28 +16,13 @@ import {
 import { notice } from '@/lib/message';
 import { isOk } from '@/lib/models';
 import { maiAssetsHost } from '@/lib/utils';
+import { ClaimSongOwnerModal } from './ClaimSongOwnerModal';
 import { CommentSection } from './CommentSection';
 import { EditCustomSongModal } from './EditCustomSongModal';
 import { PackageChartModal } from './PackageChartModal';
 import { ReviewerEditChartModal } from './ReviewerEditChartModal';
 import { SubmitChartModal } from './SubmitChartModal';
 import './custom-charts.css';
-
-const FALLBACK_COVER = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
-
-function handleCustomCoverError(img: HTMLImageElement, apiFallbackUrl: string | null) {
-  if (apiFallbackUrl && img.dataset.fallbackStep !== 'api' && img.dataset.fallbackStep !== 'default') {
-    img.dataset.fallbackStep = 'api';
-    if (img.src !== apiFallbackUrl) {
-      img.src = apiFallbackUrl;
-      return;
-    }
-  }
-  img.dataset.fallbackStep = 'default';
-  if (img.src !== FALLBACK_COVER) {
-    img.src = FALLBACK_COVER;
-  }
-}
 
 export function CustomChartDetailPage() {
   const { t } = useTranslation();
@@ -54,6 +39,7 @@ export function CustomChartDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [reviewerEditOpen, setReviewerEditOpen] = useState(false);
   const [editSongOpen, setEditSongOpen] = useState(false);
+  const [claimOwnerOpen, setClaimOwnerOpen] = useState(false);
   const [editingSong, setEditingSong] = useState<CustomSongDetail | null>(null);
   const [loadingSongForEdit, setLoadingSongForEdit] = useState(false);
   const [packageOpen, setPackageOpen] = useState(false);
@@ -257,7 +243,7 @@ export function CustomChartDetailPage() {
             <img
               src={resolveMai2Jacket(songDetail.musicId)}
               onError={(e) =>
-                handleCustomCoverError(e.currentTarget, resolveLcdxAssetUrl(songDetail.coverUrl) || null)
+                handleMai2JacketError(e, songDetail.musicId, resolveLcdxAssetUrl(songDetail.coverUrl) || null)
               }
               className="custom-chart-cover-lg"
               alt={songDetail.name}
@@ -299,6 +285,25 @@ export function CustomChartDetailPage() {
                     <strong>BPM: </strong>{songDetail.bpm}
                   </div>
                 )}
+                <div className="col-sm-12 col-lg-8">
+                  <strong>{t('customCharts:DetailPage.OwnerLabel')}: </strong>
+                  {songDetail.ownerQQ != null ? (
+                    <>
+                      <span className="badge bg-success-subtle text-success-emphasis border">
+                        {songDetail.ownerUserName || songDetail.ownerQQ} ({songDetail.ownerQQ})
+                      </span>
+                      {!songDetail.ownerHasEmail && (
+                        <span className="text-warning-emphasis ms-2">
+                          {t('customCharts:DetailPage.OwnerNoEmailHint')}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span className="badge bg-secondary-subtle text-secondary-emphasis">
+                      {t('customCharts:DetailPage.Unclaimed')}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {songDetail.levels.some((lv) => Boolean(lv) && lv !== '-') && (
@@ -319,13 +324,20 @@ export function CustomChartDetailPage() {
               </div>
 
               {songDetail.canEdit && (
-                <div className="mt-3">
+                <div className="mt-3 d-flex flex-wrap gap-2">
                   <button
                     type="button"
                     className="btn btn-outline-primary btn-sm"
                     onClick={() => void openSongEditor(songDetail.musicId)}
                   >
                     {t('customCharts:DetailPage.EditCustomSong')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-success btn-sm"
+                    onClick={() => setClaimOwnerOpen(true)}
+                  >
+                    {t('customCharts:DetailPage.ClaimSongOwner')}
                   </button>
                 </div>
               )}
@@ -339,6 +351,13 @@ export function CustomChartDetailPage() {
           open={editSongOpen}
           song={editingSong}
           onClose={() => setEditSongOpen(false)}
+          onSaved={(updated) => setSongDetail(updated)}
+        />
+
+        <ClaimSongOwnerModal
+          open={claimOwnerOpen}
+          song={songDetail}
+          onClose={() => setClaimOwnerOpen(false)}
           onSaved={(updated) => setSongDetail(updated)}
         />
       </div>
@@ -375,12 +394,13 @@ export function CustomChartDetailPage() {
             src={
               detail.musicId != null
                 ? resolveMai2Jacket(detail.musicId)
-                : resolveLcdxAssetUrl(detail.coverUrl) || FALLBACK_COVER
+                : resolveLcdxAssetUrl(detail.coverUrl) || `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`
             }
             onError={(e) =>
-              handleCustomCoverError(
-                e.currentTarget,
-                detail.musicId != null ? resolveLcdxAssetUrl(detail.coverUrl) || null : null,
+              handleMai2JacketError(
+                e,
+                detail.musicId ?? detail.id,
+                resolveLcdxAssetUrl(detail.coverUrl) || null,
               )
             }
             className="custom-chart-cover-lg"
