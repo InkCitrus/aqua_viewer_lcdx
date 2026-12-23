@@ -122,7 +122,7 @@ function ConfirmDialogRoot({
         if (!nextOpen) finish(false);
       }}
     >
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" aria-describedby={undefined}>
         <DialogTitle>{opts.title ?? t('Common.ConfirmTitle')}</DialogTitle>
         <p className="text-[var(--bs-body-color)]">{opts.message}</p>
         <DialogFooter>

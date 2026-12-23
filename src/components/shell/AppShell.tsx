@@ -83,12 +83,6 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   // 订阅机台权限态：EP-01/EP-18 异步返回后需重渲染，requiredBotPermission 门控的菜单项才会出现
   useBotPermission();
   const isActive = useIsActive();
-  const navigate = useNavigate();
-
-  const go = (url: string) => {
-    navigate('/' + url);
-    onNavigate?.();
-  };
 
   const section = (game: string, icon: string, label: string): ReactNode =>
     showMenu(game, user) && (
@@ -105,12 +99,13 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           {menu.get(game)!.map((item) =>
             showItem(game, item, user) ? (
               <li key={item.id} className="pb-2">
-                <a
+                <Link
+                  to={'/' + item.url}
                   className={'link-btn rounded' + (isActive(item.url) ? ' active' : '')}
-                  onClick={() => go(item.url)}
+                  onClick={onNavigate}
                 >
                   {t(item.name.includes(':') ? item.name : 'App.Sidebar.' + item.name)} {/* LCDX custom-charts */}
-                </a>
+                </Link>
               </li>
             ) : null,
           )}
@@ -124,17 +119,22 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         <li>
           <ul className="list-unstyled pb-2 ps-3 small">
             <li className="pb-2">
-              <a className={'link-btn rounded' + (isActive('dashboard') ? ' active' : '')} onClick={() => go('dashboard')}>
+              <Link
+                to="/dashboard"
+                className={'link-btn rounded' + (isActive('dashboard') ? ' active' : '')}
+                onClick={onNavigate}
+              >
                 {t('App.Sidebar.Dashboard')}
-              </a>
+              </Link>
             </li>
             <li className="pb-2">
-              <a
+              <Link
+                to="/announcements"
                 className={'link-btn rounded' + (isActive('announcements') ? ' active' : '')}
-                onClick={() => go('announcements')}
+                onClick={onNavigate}
               >
                 {t('App.Sidebar.Announcements')}
-              </a>
+              </Link>
             </li>
           </ul>
         </li>
@@ -414,6 +414,7 @@ export function AppShell() {
                     side="left"
                     className="shell-mobile-sheet"
                     overlayClassName="shell-mobile-sheet-overlay"
+                    aria-describedby={undefined}
                   >
                     <SheetHeader className="shell-mobile-sheet-header">
                       <SheetTitle className="shell-mobile-sheet-title">
