@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StopFill } from 'react-bootstrap-icons';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { api } from '@/lib/api/client';
@@ -47,6 +48,7 @@ export function Maimai2SongDetail({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const [renderedMusic, setRenderedMusic] = useState<Maimai2Music | null>(selectedMusic);
   const [sheetOpen, setSheetOpen] = useState(open);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -183,29 +185,36 @@ export function Maimai2SongDetail({
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="song-detail-surface maimai2-song-detail w-[400px] max-w-full gap-0 overflow-y-auto bg-[var(--bs-body-bg)] p-0 sm:max-w-[400px]"
+        aria-describedby={undefined}
+        className="song-detail-surface maimai2-song-detail w-[400px] max-w-full gap-0 overflow-hidden bg-[var(--bs-body-bg)] p-0 sm:max-w-[400px]"
         overlayClassName="maimai2-song-detail-overlay"
       >
         <SheetTitle className="visually-hidden">{music.name}</SheetTitle>
+        <button
+          type="button"
+          className="btn-close song-detail-close"
+          aria-label={t('Common.Close')}
+          onClick={requestClose}
+        />
         <div
           className="offcanvas-body"
-          style={{ maxHeight: '100vh', overflowY: 'scroll', boxSizing: 'border-box', margin: 0, padding: 0 }}
+          style={{
+            flex: '1 1 auto',
+            minHeight: 0,
+            maxHeight: '100vh',
+            overflowY: 'auto',
+            boxSizing: 'border-box',
+            margin: 0,
+            padding: 0,
+          }}
         >
-          <button
-            type="button"
-            className="btn-close"
-            aria-label="Close"
-            style={{ position: 'fixed', top: '1rem', right: '1rem', zIndex: 1000 }}
-            onClick={requestClose}
-          />
-
           <div
             className="music-info-container position-relative"
             style={{ '--jacket-img': `url(${jacket})` } as React.CSSProperties}
           >
             {enableImages && (
               <img
-                className="card-img mb-3 music-img sm ms-4 mt-4 rounded"
+                className="card-img mb-3 music-img sm mt-4 rounded"
                 src={jacket}
                 onError={(e) => handleMai2JacketError(e, music.musicId)} // LCDX custom-charts
                 alt=""
