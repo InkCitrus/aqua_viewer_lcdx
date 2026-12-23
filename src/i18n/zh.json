@@ -1198,6 +1198,7 @@
     "KopPage": {
       "Date": "时间",
       "Edition": "届次",
+      "Loading": "加载中...",
       "Name": "玩家",
       "NoRanking": "没有正在进行的排名。",
       "NoTournament": "当前没有配置 KOP 届次。",

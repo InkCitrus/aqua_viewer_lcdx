@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lcdx } from '@/lib/api/client';
+import { translate } from '@/lib/i18n';
+import { notice } from '@/lib/message';
 import './Maimai2KopRankingPage.css';
 
 /** 届次元数据（GET lcdx/kop/current 与 lcdx/kop/tournaments 同形）。 */
@@ -31,7 +33,7 @@ export interface KopRankItem {
 
 const MEDALS = ['gold', 'silver', 'bronze'];
 
-/** 后端对 KOP 端点返回裸数组/对象；此处兼容信封形态。 */
+/** 后端对 KOP 端点返回裸数组/对象；此处同时兼容 `{ data }` 信封形态。 */
 function unwrap<T>(resp: unknown): T | null {
   if (resp === null || resp === undefined) {
     return null;
@@ -39,8 +41,10 @@ function unwrap<T>(resp: unknown): T | null {
   if (Array.isArray(resp)) {
     return resp as T;
   }
-  const data = (resp as { data?: unknown }).data;
-  return (data ?? null) as T | null;
+  if (typeof resp === 'object' && 'data' in resp) {
+    return ((resp as { data?: unknown }).data ?? null) as T | null;
+  }
+  return resp as T;
 }
 
 /** 等价旧版 `| date: 'yyyy/MM/dd HH:mm:ss'` */
@@ -69,6 +73,25 @@ function formatDateTime(value: string | null | undefined): string {
   return `${date.getFullYear()}/${p(date.getMonth() + 1)}/${p(date.getDate())} ${p(date.getHours())}:${p(date.getMinutes())}`;
 }
 
+function resolveStatusKey(tournament: KopTournament | null): string {
+  if (!tournament) {
+    return '';
+  }
+  const open = Date.parse(tournament.openTime);
+  const close = Date.parse(tournament.closeTime);
+  if (Number.isNaN(open) || Number.isNaN(close)) {
+    return '';
+  }
+  const now = Date.now();
+  if (now < open) {
+    return 'Maimai2.KopPage.StatusUpcoming';
+  }
+  if (now > close) {
+    return 'Maimai2.KopPage.StatusClosed';
+  }
+  return 'Maimai2.KopPage.StatusOpen';
+}
+
 /**
  * KOP 预选榜（LCDX）。
  *
@@ -82,10 +105,14 @@ export function Maimai2KopRankingPage() {
   const [tournaments, setTournaments] = useState<KopTournament[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [rankings, setRankings] = useState<KopRankItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [loadingInitial, setLoadingInitial] = useState(true);
+  const [loadingRanking, setLoadingRanking] = useState(false);
 
   // 届次列表 + 当前启用届次（缺省选中）
   useEffect(() => {
+    let active = true;
+    setLoadingInitial(true);
+
     void (async () => {
       let list: KopTournament[] = [];
       let current: KopTournament | null = null;
@@ -99,65 +126,84 @@ export function Maimai2KopRankingPage() {
       } catch {
         current = null;
       }
+      if (!active) {
+        return;
+      }
+      // 防御：若列表接口尚未包含 current，仍把当前届次补入首位以展示标题与期间
+      if (current && !list.some((item) => item.tournamentId === current.tournamentId)) {
+        list = [current, ...list];
+      }
+      const initialSelectedId = current?.tournamentId ?? list[0]?.tournamentId ?? null;
       setTournaments(list);
-      setSelectedId(current?.tournamentId ?? list[0]?.tournamentId ?? null);
-      setLoaded(true);
+      setSelectedId(initialSelectedId);
+      if (initialSelectedId !== null) {
+        setLoadingRanking(true);
+      }
+      setLoadingInitial(false);
     })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // 榜单
   useEffect(() => {
     if (selectedId === null) {
       setRankings([]);
+      setLoadingRanking(false);
       return;
     }
-    let cancelled = false;
+    let active = true;
+    setLoadingRanking(true);
+    setRankings([]);
     void (async () => {
       try {
         const resp = await lcdx.get('lcdx/kop/rank', { tournamentId: selectedId });
         const list = unwrap<KopRankItem[]>(resp) ?? [];
-        if (!cancelled) {
+        if (active) {
           setRankings(list);
         }
       } catch {
-        if (!cancelled) {
+        if (active) {
           setRankings([]);
+          notice(translate('Common.OperationFailed'), 'danger');
+        }
+      } finally {
+        if (active) {
+          setLoadingRanking(false);
         }
       }
     })();
     return () => {
-      cancelled = true;
+      active = false;
     };
   }, [selectedId]);
 
   const selected = tournaments.find((item) => item.tournamentId === selectedId) ?? null;
   const heading = selected?.shortName || t('Maimai2.KopPage.Title');
-
-  let statusKey = '';
-  if (selected) {
-    const open = Date.parse(selected.openTime);
-    const close = Date.parse(selected.closeTime);
-    if (!Number.isNaN(open) && !Number.isNaN(close)) {
-      const now = Date.now();
-      statusKey =
-        now < open
-          ? 'Maimai2.KopPage.StatusUpcoming'
-          : now > close
-            ? 'Maimai2.KopPage.StatusClosed'
-            : 'Maimai2.KopPage.StatusOpen';
-    }
-  }
+  const statusKey = resolveStatusKey(selected);
 
   return (
     <div className="kop-ranking-page">
       <h1 className="page-heading">{heading}</h1>
 
+      {loadingInitial && <p className="text-body-secondary">{t('Maimai2.KopPage.Loading')}</p>}
+
+      {!loadingInitial && tournaments.length === 0 && (
+        <div className="card p-1" style={{ maxWidth: '100%' }}>
+          {t('Maimai2.KopPage.NoTournament')}
+        </div>
+      )}
+
       {selected && (
         <div className="row align-items-center mb-2">
           <div className="col-12 col-md-auto">
-            <span className={`badge ${statusKey === 'Maimai2.KopPage.StatusOpen' ? 'text-bg-success' : 'text-bg-secondary'}`}>
-              {statusKey ? t(statusKey) : ''}
-            </span>
+            {statusKey && (
+              <span className={`badge ${statusKey === 'Maimai2.KopPage.StatusOpen' ? 'text-bg-success' : 'text-bg-secondary'}`}>
+                {t(statusKey)}
+              </span>
+            )}
             <span className="ms-2">{selected.name}</span>
           </div>
           <div className="col-12 col-md-auto mt-2 mt-md-0">
@@ -178,12 +224,16 @@ export function Maimai2KopRankingPage() {
               id="kop-tournament-select"
               className="form-select"
               value={selectedId ?? ''}
-              onChange={(event) => setSelectedId(Number(event.target.value))}
+              onChange={(event) => {
+                setSelectedId(Number(event.target.value));
+                setRankings([]);
+                setLoadingRanking(true);
+              }}
             >
               {tournaments.map((item) => (
                 <option key={item.tournamentId} value={item.tournamentId}>
-                  {item.shortName}
-                  {item.isEnabled ? ` (${t('Maimai2.KopPage.StatusOpen')})` : ''}
+                  {item.shortName || item.name}
+                  {item.isOpen ? ` (${t('Maimai2.KopPage.StatusOpen')})` : ''}
                 </option>
               ))}
             </select>
@@ -191,47 +241,53 @@ export function Maimai2KopRankingPage() {
         </div>
       )}
 
-      {rankings.length === 0 ? (
-        <div className="card p-1" style={{ maxWidth: '100%' }}>
-          {loaded && tournaments.length === 0
-            ? t('Maimai2.KopPage.NoTournament')
-            : t('Maimai2.KopPage.NoRanking')}
-        </div>
-      ) : (
+      {!loadingInitial && selected && (
         <>
-          <p className="mt-3"></p>
-          <div className="ranking">
-            <table className="mt-1">
-              <thead>
-                <tr>
-                  <th>{t('Maimai2.KopPage.Rank')}</th>
-                  <th>{t('Maimai2.KopPage.Name')}</th>
-                  <th>{t('Maimai2.KopPage.Score')}</th>
-                  <th>{t('Maimai2.KopPage.Date')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rankings.map((item, index) => (
-                  <tr key={`${item.userId}-${index}`}>
-                    <td className="rank position-relative">
-                      {index < 3 ? (
-                        <img className="medal" src={`/assets/${MEDALS[index]}-medal.svg`} alt="" />
-                      ) : (
-                        <span>{item.rank || index + 1}</span>
-                      )}
-                    </td>
-                    <td className="name">
-                      <span style={index < 3 ? { fontWeight: 'bold' } : undefined}>
-                        {item.currentUserName}
-                      </span>
-                    </td>
-                    <td className="pc">{(item.score / 10000).toFixed(4)}%</td>
-                    <td className="pc">{formatRankDate(item.rankDate)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {loadingRanking && <p className="text-body-secondary small">{t('Maimai2.KopPage.Loading')}</p>}
+
+          {!loadingRanking && rankings.length === 0 && (
+            <div className="card p-1" style={{ maxWidth: '100%' }}>
+              {t('Maimai2.KopPage.NoRanking')}
+            </div>
+          )}
+
+          {rankings.length > 0 && (
+            <>
+              <p className="mt-3"></p>
+              <div className="ranking">
+                <table className="mt-1">
+                  <thead>
+                    <tr>
+                      <th>{t('Maimai2.KopPage.Rank')}</th>
+                      <th>{t('Maimai2.KopPage.Name')}</th>
+                      <th>{t('Maimai2.KopPage.Score')}</th>
+                      <th>{t('Maimai2.KopPage.Date')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rankings.map((item, index) => (
+                      <tr key={`${item.userId}-${index}`}>
+                        <td className="rank position-relative">
+                          {index < 3 ? (
+                            <img className="medal" src={`/assets/${MEDALS[index]}-medal.svg`} alt="" />
+                          ) : (
+                            <span>{item.rank || index + 1}</span>
+                          )}
+                        </td>
+                        <td className="name">
+                          <span style={index < 3 ? { fontWeight: 'bold' } : undefined}>
+                            {item.currentUserName}
+                          </span>
+                        </td>
+                        <td className="pc">{(item.score / 10000).toFixed(4)}%</td>
+                        <td className="pc">{formatRankDate(item.rankDate)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

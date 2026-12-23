@@ -3,10 +3,27 @@
 
 .kop-ranking-page .medal {
   width: 2em;
+  height: 2em;
+}
+
+.kop-ranking-page .rank {
+  white-space: nowrap;
 }
 
 .kop-ranking-page th,
 .kop-ranking-page td {
   display: table-cell;
   vertical-align: middle;
+}
+
+.kop-ranking-page td:nth-child(3),
+.kop-ranking-page th:nth-child(3) {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .kop-ranking-page .medal {
+    width: 1.6em;
+    height: 1.6em;
+  }
 }

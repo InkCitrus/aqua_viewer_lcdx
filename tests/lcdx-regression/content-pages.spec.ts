@@ -128,6 +128,71 @@ test('KOP still accepts envelope responses and an empty ranking', async ({ page 
   await expect(page.locator('.kop-ranking-page .card')).toBeVisible();
 });
 
+test('KOP unwraps bare current object, gates open label on isOpen, and avoids empty-card flicker when switching editions', async ({ page }) => {
+  await setup(page);
+  const olderEdition = {
+    tournamentId: 20003,
+    kopNo: 8,
+    shortName: '',
+    name: 'KOP 8th Archive',
+    musicIds: [100],
+    requiredLevel: 1,
+    openTime: '2024-05-01T00:00:00',
+    closeTime: '2024-06-01T23:59:59',
+    isEnabled: true,
+    isOpen: false,
+  };
+  let releaseSwitchRank!: () => void;
+  const switchGate = new Promise<void>(resolve => {
+    releaseSwitchRank = resolve;
+  });
+
+  // 列表仅含旧届次，current 以裸对象（无 data 信封）返回新届次 → 验证 unwrap 裸对象与 current 前置补齐
+  await page.route('**/lcdx/kop/tournaments', route => route.fulfill({ json: [olderEdition] }));
+  await page.route('**/lcdx/kop/current', route => route.fulfill({ json: currentTournament }));
+  await page.route('**/lcdx/kop/rank*', async route => {
+    const tid = new URL(route.request().url()).searchParams.get('tournamentId');
+    if (tid === '20003') {
+      await switchGate;
+      return route.fulfill({
+        json: [{
+          userId: 999,
+          currentUserName: 'Archive Champion',
+          score: 3000000,
+          tournamentId: 20003,
+          rankDate: '2024-05-15T12:00:00',
+        }],
+      });
+    }
+    return route.fulfill({ json: rankings });
+  });
+
+  await page.goto('/mai2/kop');
+  await expect(page.getByRole('heading', { name: 'KOP 9th', exact: true })).toBeVisible();
+  const select = page.locator('#kop-tournament-select');
+  await expect(select).toBeVisible();
+  const optionTexts = await select.locator('option').allTextContents();
+  expect(optionTexts).toEqual(['KOP 9th (In progress)', 'KOP 8th Archive']);
+
+  await select.selectOption('20003');
+  // 切换请求未完成期间：旧榜单已清空，展示 Loading，且不得闪出 NoRanking 空卡片
+  await expect(page.locator('.kop-ranking-page tbody tr')).toHaveCount(0);
+  await expect(page.getByText('Loading...', { exact: true })).toBeVisible();
+  await expect(page.locator('.kop-ranking-page .card')).toHaveCount(0);
+
+  releaseSwitchRank();
+  await expect(page.locator('.kop-ranking-page tbody tr')).toHaveCount(1);
+  await expect(page.locator('.kop-ranking-page tbody tr').first()).toContainText('Archive Champion');
+});
+
+test('contributors page includes XaviorShen in community contributors', async ({ page }) => {
+  await setup(page);
+  await page.goto('/contributors');
+  const link = page.locator('a[href="https://github.com/XaviorShen"]');
+  await expect(link).toBeVisible();
+  await expect(link).toContainText('XaviorShen');
+});
+
 test('scoped Ongeki styles preserve its own name and rank artwork', async ({ page }) => {
   await setup(page);
   await page.route('**/api/game/ongeki/profile?*', route => route.fulfill({ json: {
