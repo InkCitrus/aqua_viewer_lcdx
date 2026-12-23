@@ -29,11 +29,11 @@
 
 ## Acceptance Criteria
 
-- [ ] AC1 `ContributorsPage.tsx` 包含 `XaviorShen` 社区贡献者条目。
-- [ ] AC2 `AppShell.tsx` 侧栏项改为 `<Link>`（具备真实 `href`）、移动 `<SheetContent>` 补 `aria-describedby={undefined}`；`BModal.tsx` 与 `ConfirmDialog.tsx` 消除 Radix 无障碍告警且 `BModal` 关闭按钮 `aria-label` 本地化；`theme.ts` 系统主题未变时不重复 `publish`。
-- [ ] AC3 `Maimai2SongDetail` 曲绘在 `legacy` / `liquefy` / `animal-island` 三套主题下水平居中（误差 ≤ 1px），关闭按钮移出滚动容器 `.offcanvas-body` 且滚动后位置不变。
-- [ ] AC4 `Maimai2KopRankingPage` 具备 `loadingInitial` / `loadingRanking` 防闪烁、卸载取消守卫、`current` 缺省补入列表、`isOpen` 进行中标注、`unwrap()` 裸对象兼容及移动端奖牌缩放，既有 KOP 表格几何回归与新增切换/兜底回归全通过。
-- [ ] AC5 `npm run lint` 0 error，`npm run build` 通过，`src/i18n/{zh,en}.json` 键集合完全一致，定向离线回归套件与多主题探针全部通过，且 `master` 未推送到远端。
+- [x] AC1 `ContributorsPage.tsx` 包含 `XaviorShen` 社区贡献者条目（页脚保持无入口）。
+- [x] AC2 `AppShell.tsx` 侧栏项改为 `<Link>`（具备真实 `href`）、移动 `<SheetContent>` 补 `aria-describedby={undefined}`；`BModal.tsx` 与 `ConfirmDialog.tsx` 消除 Radix 无障碍告警且 `BModal` 关闭按钮 `aria-label` 本地化；`theme.ts` 系统主题未变时不重复 `publish`。
+- [x] AC3 `Maimai2SongDetail` 曲绘在 `legacy` / `liquefy` / `animal-island` 三套主题下水平居中（实测误差 0~0.02px ≤ 1px），关闭按钮移出滚动容器 `.offcanvas-body` 且滚动 180px 后位置偏移为 0px。
+- [x] AC4 `Maimai2KopRankingPage` 具备 `loadingInitial` / `loadingRanking` 防闪烁、卸载取消守卫、`current` 缺省补入列表、`isOpen` 进行中标注、`unwrap()` 裸对象兼容及移动端奖牌缩放，既有 KOP 表格几何回归与新增切换/兜底回归全通过。
+- [x] AC5 `npm run lint` 0 error（6 warning，较基线 7 减少 1 条），`npm run build` 通过，`src/i18n/{zh,en}.json` 键集合完全一致（1381 / 1381），定向离线回归套件（43 passed）、多主题探针及 9 张本地实跑视觉截图全部通过核验，且 `master` 未推送到远端。
 
 ## Out of Scope
 

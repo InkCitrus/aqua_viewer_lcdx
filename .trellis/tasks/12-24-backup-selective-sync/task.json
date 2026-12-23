@@ -3,7 +3,7 @@
   "name": "backup-selective-sync",
   "title": "选择性同步上游 backup (99029d7..fb8df0f) 推荐增量与 PR #65 改进回搬",
   "description": "对上游 RinNET_frontend 自 99029d7 至 fb8df0f 的 11 个提交逐一分类，保留 Bootstrap 底座并跳过冻结的 Ongeki 与重型架构重构，选择性移植全主题受益的基础改进、贡献者名单、mai2 歌曲详情抽屉对齐修复，并回搬 PR #65 KOP 榜单页的 5 处体验与边界修复。",
-  "status": "in_progress",
+  "status": "done",
   "dev_type": "feat",
   "scope": "frontend",
   "package": "portal",
@@ -11,41 +11,41 @@
   "creator": "Xavior",
   "assignee": "Xavior",
   "createdAt": "2026-12-24",
-  "completedAt": null,
+  "completedAt": "2026-12-24",
   "branch": "master",
   "base_branch": "master",
   "worktree_path": null,
-  "commit": null,
+  "commit": "8155c84",
   "pr_url": null,
   "subtasks": [
     {
       "id": "contributors",
-      "title": "同步上游 575b11a 社区贡献者名单（XaviorShen）",
-      "status": "pending",
-      "commit": null
+      "title": "同步上游 575b11a 社区贡献者名单（XaviorShen，不加页脚入口）",
+      "status": "done",
+      "commit": "b109f40"
     },
     {
       "id": "shell-modal-theme",
       "title": "摘取 5b9cd54 中全主题受益的侧栏 Link、弹窗无障碍与系统主题去重",
-      "status": "pending",
-      "commit": null
+      "status": "done",
+      "commit": "59376ca"
     },
     {
       "id": "mai2-song-detail",
       "title": "摘取 fb8df0f 中 mai2 歌曲详情抽屉曲绘居中与关闭按钮滚动隔离修复",
-      "status": "pending",
-      "commit": null
+      "status": "done",
+      "commit": "839a3aa"
     },
     {
       "id": "kop-backport",
       "title": "回搬上游 PR #65（fe78b43）KOP 榜单加载防闪烁、届次兜底与移动端排版改进",
-      "status": "pending",
-      "commit": null
+      "status": "done",
+      "commit": "8155c84"
     },
     {
       "id": "audit",
-      "title": "lint + build + 离线回归 + 多主题几何探针与词条对偶审计",
-      "status": "pending",
+      "title": "lint + build + 离线回归 + 多主题几何探针、本地实跑截图与词条对偶审计",
+      "status": "done",
       "commit": null
     }
   ],
@@ -65,11 +65,18 @@
     "src/i18n/en.json",
     "tests/lcdx-regression/content-pages.spec.ts"
   ],
-  "notes": "仅本地逐项提交，不 push master；origin/backup 已先行快进对齐至 fb8df0f。",
+  "notes": "全部本地提交，未 push master；origin/backup 已先行快进至 fb8df0f。ContributorsPage 更新名单但保持页脚不暴露入口。",
   "meta": {
     "kind": "sync",
-    "phase": "implement",
+    "phase": "done",
     "pushed": false,
-    "upstreamRange": "99029d7..fb8df0f"
+    "upstreamRange": "99029d7..fb8df0f",
+    "evidence": {
+      "lint": "0 error / 6 warnings (down from 7)",
+      "build": "tsc -b && vite build passed in 869ms (4786 modules)",
+      "i18n": "src zh/en 1381 === 1381, 0 key drift, 0 var drift, 0 real default-ns errors",
+      "e2e": "43 passed (content-pages, guards, shell-alignment, themes)",
+      "probe": "17 sidebar links with real href; 0 Radix warnings; 6 theme×scheme song-detail jacketCenterOffset <= 0.02px, closeDriftAfterScroll = 0px @ 180px scroll; 9 visual audit screenshots verified"
+    }
   }
 }
