@@ -258,7 +258,6 @@
   --ba-orbit-line: #b5ecff83;
   --ba-orbit-outer: #93dfff28;
   --ba-orbit-inner: #478cc137;
-  --ba-connect-deco: linear-gradient(134deg, transparent 67%, #68c5ff0f 67% 78%, #68c5ff1f 78% 88%, #68c5ff10 88%);
   --ba-secondary-button: transparent;
   --ba-secondary-button-hover: transparent;
   --ba-button-sheen: #edf7ff1a;
@@ -855,17 +854,6 @@
 
   [data-theme='ba'] .app-navbar .navbar-toggler {
     display: inline-flex;
-  }
-
-  [data-theme='ba'] .app-navbar .theme-menu-trigger {
-    min-width: 0;
-    padding-inline: .5rem;
-  }
-
-  [data-theme='ba'] .app-navbar .theme-menu-trigger span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 
