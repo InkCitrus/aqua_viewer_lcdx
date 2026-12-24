@@ -28,13 +28,14 @@ export function ThemeMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <a
+        <button
+          type="button"
           className="theme-menu-trigger dropdown-toggle d-flex align-items-center cursor-pointer"
           aria-label={t('App.Footer.Theme')}
         >
           {icon}
           <span className="ms-1">{t(`App.Footer.${titleCase(theme.colorTheme)}`)}</span>
-        </a>
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
@@ -48,6 +49,7 @@ export function ThemeMenu() {
           <DropdownMenuItem
             key={item.id}
             className={itemClassName(theme.family === item.id)}
+            aria-current={theme.family === item.id ? 'true' : undefined}
             onSelect={() => setTheme({ family: item.id })}
           >
             {t(item.labelKey)}
@@ -61,6 +63,7 @@ export function ThemeMenu() {
           <DropdownMenuItem
             key={item}
             className={itemClassName(theme.colorTheme === item)}
+            aria-current={theme.colorTheme === item ? 'true' : undefined}
             onSelect={() => setTheme({ colorTheme: item })}
           >
             {t(`App.Footer.${titleCase(item)}`)}

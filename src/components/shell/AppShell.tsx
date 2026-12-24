@@ -208,7 +208,7 @@ function Footer() {
       }
     >
       {family === 'animal-island' && (
-        <AnimalFooter className="animal-island-footer-decoration" type="tree" />
+        <AnimalFooter className="animal-island-footer-decoration" />
       )}
       <hr className="m-0 pt-2" />
       <div className="shell-footer-layout d-flex justify-content-between flex-wrap px-2 px-lg-3 py-3 column-gap-3">
@@ -270,6 +270,7 @@ export function AppShell() {
   const theme = useTheme();
   const isLiquefy = String(theme.family) === 'liquefy';
   const isAnimalIsland = theme.family === 'animal-island';
+  const isBa = theme.family === 'ba';
 
   const deepest = [...matches].reverse().find((m) => m.handle)?.handle ?? {};
   const accessLayout = deepest.accessLayout === true;
@@ -355,8 +356,8 @@ export function AppShell() {
                   />
                   NET
                 </Link>
-                <div className="hstack gap-1 ms-auto">
-                  {account && <LoadingBar inNavbar />}
+                <div className="app-navbar-actions hstack gap-1 ms-auto">
+                  {account && !isBa && <LoadingBar inNavbar />}
                   {account && <UserPopover />}
                 </div>
               </div>

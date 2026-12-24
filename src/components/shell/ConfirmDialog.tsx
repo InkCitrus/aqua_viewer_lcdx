@@ -129,7 +129,7 @@ function ConfirmDialogRoot({
           <Button variant="outline" onClick={() => finish(false)}>
             {opts.noText ?? t('Common.Cancel')}
           </Button>
-          <Button onClick={() => finish(true)}>{opts.yesText ?? t('Common.OK')}</Button>
+          <Button className="confirm-dialog-action" onClick={() => finish(true)}>{opts.yesText ?? t('Common.OK')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

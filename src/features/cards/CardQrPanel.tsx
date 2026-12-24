@@ -201,9 +201,10 @@ export function CardQrPanel({
           {t('PlayerQrPage.NotGenerated')}
         </div>
       ) : (
-        /* 白底容器是硬约束：暗色主题下也必须让码是深模块 + 白底 */
+        /* 白底容器是硬约束：暗色主题下也必须让码是深模块 + 白底；禁掉点击特效避免遮挡扫码 */
         <div
           className="bg-white d-flex align-items-center justify-content-center rounded"
+          data-ba-fx="off"
           style={{ width: QR_SIZE + 24, height: QR_SIZE + 24 }}
         >
           {showQr && dataUrl ? (

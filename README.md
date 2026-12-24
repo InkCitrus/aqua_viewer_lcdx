@@ -140,8 +140,8 @@ LCDX 业务接口不走这两个代理 —— `.env.development` 里 `VITE_LCDX_
   `oauth_state`、`chusanMusicDb`
 - `sessionStorage`（iframe 夺舍）：`impersonatedAccount`
 - `IndexedDB`：库 `Aqua` v6，16 个 object store（游戏静态数据缓存）
-- 主题属性：`<html data-theme="legacy|liquefy" data-color-scheme="dark|light">`；
-  `data-bs-theme` 仅作为 Bootstrap 兼容输出
+- 主题属性：`<html data-theme="legacy|liquefy|animal-island|ba" data-color-scheme="dark|light">`；
+  `data-bs-theme` 仅作为 Bootstrap 兼容输出。各主题共用自动、浅色和深色偏好 `colorTheme`。
 
 i18n 资源有两份副本，**必须同步**：`src/i18n/{zh,en}.json`（权威，被代码引用）与
 `public/assets/i18n/{zh,en}.json`（PWA 静态副本）。
@@ -233,6 +233,12 @@ notice(t('Common.OperationFailed'), 'warning'); // 通用失败
 
 `public/assets/i18n/` 是脚手架时代留下的静态副本，**当前没有任何运行时引用**（线上实测：站点 JS 与 `sw.js` 均不引用），
 也已经落后 src 若干键。不要指望它、也不要因为它去改业务代码——真要清理应当先立任务。
+
+---
+
+## BA 主题素材
+
+在页脚主题菜单的「界面风格」中选择「蔚蓝档案」，可在「明暗模式」里切换配色。背景和窗体纹理来自 BA 前端风格技能的公开净版；本 fork 保留自有 `NET` / `laochan.svg` 品牌，未引入上游 RinNET 字标。点击反馈使用 [ba-click-fx](https://github.com/CialloKing/ba-click-fx/tree/da861a75bccaf0d8bc6de51596a3e180c0983c98) v1.3.9（仅在 `ba` 主题按需懒加载，遵循系统的减少动态效果设置）。许可见 [BA 素材声明](public/assets/ba-notices.txt)。
 
 ---
 

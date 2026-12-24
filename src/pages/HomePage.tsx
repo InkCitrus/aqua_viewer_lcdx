@@ -20,15 +20,15 @@ export function HomePage() {
   }, [account, navigate]);
 
   return (
-    <div className="container-xxl px-3 py-4 py-md-5">
-      <div className="row align-items-center justify-content-center g-4 py-md-4">
-        <div className="col-12 col-md-auto text-center">
+    <div className="home-page container-xxl px-3 py-4 py-md-5">
+      <div className="home-hero row align-items-center justify-content-center g-4 py-md-4">
+        <div className="logo-container col-12 col-md-auto text-center">
           <img src="/assets/laochan.svg" width="144" height="144" alt="NET" className="img-fluid" />
         </div>
-        <div className="col-12 col-md-7 col-lg-6 text-center text-md-start">
+        <div className="home-intro col-12 col-md-7 col-lg-6 text-center text-md-start">
           <h1 className="display-3 fw-semibold mb-2">NET</h1>
           <p className="lead text-body-secondary mb-4">{t('HomePage.LcdxDescription')}</p>
-          <button className="btn btn-primary px-4" onClick={() => navigate('/sign-in')}>
+          <button className="home-action btn btn-primary px-4" onClick={() => navigate('/sign-in')}>
             {t('HomePage.SignIn')}
           </button>
         </div>
