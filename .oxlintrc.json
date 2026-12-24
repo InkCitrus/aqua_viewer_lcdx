@@ -20,7 +20,8 @@
     "test-results/**",
     "playwright-report/**",
     ".trellis/**",
-    "ssl/**"
+    "ssl/**",
+    "src/assets/ba/vendor/**"
   ],
   "rules": {
     "react/react-in-jsx-scope": "off",
