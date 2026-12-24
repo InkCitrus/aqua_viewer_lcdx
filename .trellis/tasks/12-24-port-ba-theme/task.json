@@ -1,0 +1,81 @@
+{
+  "id": "port-ba-theme",
+  "name": "port-ba-theme",
+  "title": "移植上游 Blue Archive（蔚蓝档案）主题与动物朋友页脚微调",
+  "description": "以 5b9cd54 Bootstrap 兼容版 BA 主题为基底，叠入 fb8df0f 的页脚对齐与 ThemeMenu 修复，按 LCDX 品牌保留 NET + laochan.svg（不引入 RinNET 字标），按需懒加载 ba-click-fx 点击特效，并顺手同步 a72dc18 的 AnimalFooter 去 type=\"tree\" 清理。跳过冻结的 Ongeki/Chuni 改动。",
+  "status": "in_progress",
+  "dev_type": "feat",
+  "scope": "frontend",
+  "package": "theme",
+  "priority": "P1",
+  "creator": "Xavior",
+  "assignee": "Xavior",
+  "createdAt": "2026-12-24",
+  "completedAt": null,
+  "branch": "master",
+  "base_branch": "master",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [
+    {
+      "id": "assets",
+      "title": "引入 BA 纹理素材、ba-click-fx 特效引擎、许可声明与 oxlint 忽略规则",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "tokens",
+      "title": "接入 ba.css（含 fb8df0f 页脚对齐修复）、bootstrap-adapter 桥接、theme-catalog 与双语词条",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "shell-pages",
+      "title": "适配 app.tsx、ThemeMenu、AppShell（含 AnimalFooter 清理）、Toasts、ConfirmDialog、HomePage 与 mai2 样式",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "tests-audit",
+      "title": "扩展回归测试，完成 lint/build/离线回归与 BA 亮暗多页面实机对比度及截图审计",
+      "status": "pending",
+      "commit": null
+    },
+    {
+      "id": "archive",
+      "title": "修复审计发现的 BA 专属页瑕疵（如有）并回填 Trellis 归档记录",
+      "status": "pending",
+      "commit": null
+    }
+  ],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "src/styles/theme/ba.css",
+    "src/styles/globals.css",
+    "src/styles/theme/bootstrap-adapter.css",
+    "src/lib/theme-catalog.ts",
+    "src/app.tsx",
+    "src/components/theme/ThemeMenu.tsx",
+    "src/components/shell/AppShell.tsx",
+    "src/components/shell/Toasts.tsx",
+    "src/components/shell/ConfirmDialog.tsx",
+    "src/pages/HomePage.tsx",
+    "src/features/mai2/Maimai2ProfilePage.css",
+    "src/features/mai2/Maimai2ServerMissionsPage.css",
+    ".oxlintrc.json",
+    "README.md",
+    "src/i18n/zh.json",
+    "src/i18n/en.json",
+    "tests/lcdx-regression/themes.spec.ts",
+    "tests/lcdx-regression/content-pages.spec.ts"
+  ],
+  "notes": "用户已批准迁移方案（D1 含 ba-click-fx 懒加载，D2 含 AnimalFooter 去 type=\"tree\"）。仅本地提交，不 push。",
+  "meta": {
+    "kind": "port",
+    "phase": "implement",
+    "pushed": false,
+    "upstreamCommits": ["5b9cd54", "fb8df0f (BA footer fix)", "a72dc18 (AnimalFooter)"]
+  }
+}
