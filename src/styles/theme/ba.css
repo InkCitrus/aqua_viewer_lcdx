@@ -355,6 +355,12 @@
   font-weight: 800;
 }
 
+[data-theme='ba'] .ba-navbar-logo {
+  display: block;
+  width: auto;
+  height: 2.35rem;
+}
+
 [data-theme='ba'] .app-navbar .hstack { justify-content: flex-end; }
 
 [data-theme='ba'] .app-navbar .btn-icon {
@@ -486,6 +492,14 @@
 [data-theme='ba'] .home-intro {
   grid-area: 1 / 1;
   padding-inline-start: clamp(.25rem, 2vw, 2.25rem) !important;
+}
+
+[data-theme='ba'] .ba-home-logo {
+  display: block;
+  width: clamp(14rem, 32vw, 21.5rem);
+  max-width: 100%;
+  height: auto;
+  margin-inline-start: -.35rem;
 }
 
 [data-theme='ba'] .home-intro .lead {
@@ -838,6 +852,11 @@
     padding-block: 0;
   }
 
+  [data-theme='ba'] .ba-navbar-logo {
+    width: clamp(5.25rem, 26vw, 7rem);
+    height: auto;
+  }
+
   [data-theme='ba'] .app-navbar-actions {
     flex: 0 1 auto;
     min-width: 0;
@@ -875,6 +894,7 @@
 
   [data-theme='ba'] .home-hero .logo-container::before { width: 8.4rem; }
   [data-theme='ba'] .home-hero .home-intro { grid-area: 2 / 1; padding: 0 !important; }
+  [data-theme='ba'] .ba-home-logo { margin-inline: auto; width: min(100%, 17.5rem); }
   [data-theme='ba'] .home-hero .home-intro > :last-child { margin-bottom: 0 !important; }
 }
 

@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { accountStore } from '@/lib/auth/account';
 import { useStore } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
+import baLogo from '@/assets/ba/lcdxnet-title.png';
+import baDarkLogo from '@/assets/ba/lcdxnet-title-dark.png';
 
 /**
  * 等价旧版 home.component（LCDX：laochan 品牌首屏 + maimai DX 服务说明 + ICP 备案页脚）。
@@ -13,6 +16,9 @@ export function HomePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const account = useStore(accountStore);
+  const theme = useTheme();
+  const isBa = theme.family === 'ba';
+  const brandLogo = theme.resolvedColorTheme === 'dark' ? baDarkLogo : baLogo;
 
   // 等价旧版 ngOnInit：已登录直接进仪表板
   useEffect(() => {
@@ -26,7 +32,9 @@ export function HomePage() {
           <img src="/assets/laochan.svg" width="144" height="144" alt="NET" className="img-fluid" />
         </div>
         <div className="home-intro col-12 col-md-7 col-lg-6 text-center text-md-start">
-          <h1 className="display-3 fw-semibold mb-2">NET</h1>
+          <h1 className="display-3 fw-semibold mb-2">
+            {isBa ? <img className="ba-home-logo" src={brandLogo} alt="LCDXNET" width="538" height="201" /> : 'NET'}
+          </h1>
           <p className="lead text-body-secondary mb-4">{t('HomePage.LcdxDescription')}</p>
           <button className="home-action btn btn-primary px-4" onClick={() => navigate('/sign-in')}>
             {t('HomePage.SignIn')}

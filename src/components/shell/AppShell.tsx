@@ -29,6 +29,8 @@ import { useBotPermission } from '@/lib/botPermission';
 import { languages, languageKeys, langStore, setLang } from '@/lib/i18n';
 import { setNavigator } from '@/lib/nav';
 import { useTheme } from '@/lib/theme';
+import baLogo from '@/assets/ba/lcdxnet-title.png';
+import baDarkLogo from '@/assets/ba/lcdxnet-title-dark.png';
 
 export interface RouteHandle {
   /** 文档标题 i18n key（BootEffects 中经 t() 翻译后拼接为 document.title），值不是展示文案 */
@@ -271,6 +273,8 @@ export function AppShell() {
   const isLiquefy = String(theme.family) === 'liquefy';
   const isAnimalIsland = theme.family === 'animal-island';
   const isBa = theme.family === 'ba';
+  const showBaNavbarLogo = isBa && location.pathname !== '/';
+  const navbarLogo = theme.resolvedColorTheme === 'dark' ? baDarkLogo : baLogo;
 
   const deepest = [...matches].reverse().find((m) => m.handle)?.handle ?? {};
   const accessLayout = deepest.accessLayout === true;
@@ -347,14 +351,20 @@ export function AppShell() {
                   </button>
                 ))}
                 <Link to="/" className="navbar-brand sm-center">
-                  <img
-                    src="/assets/laochan.svg"
-                    alt="NET"
-                    width="30"
-                    height="24"
-                    className="d-inline-block align-text-top"
-                  />
-                  NET
+                  {showBaNavbarLogo ? (
+                    <img className="ba-navbar-logo" src={navbarLogo} alt="LCDXNET" width="538" height="201" />
+                  ) : (
+                    <>
+                      <img
+                        src="/assets/laochan.svg"
+                        alt={isBa ? '' : 'NET'}
+                        width="30"
+                        height="24"
+                        className="d-inline-block align-text-top"
+                      />
+                      NET
+                    </>
+                  )}
                 </Link>
                 <div className="app-navbar-actions hstack gap-1 ms-auto">
                   {account && !isBa && <LoadingBar inNavbar />}

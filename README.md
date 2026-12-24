@@ -238,7 +238,7 @@ notice(t('Common.OperationFailed'), 'warning'); // 通用失败
 
 ## BA 主题素材
 
-在页脚主题菜单的「界面风格」中选择「蔚蓝档案」，可在「明暗模式」里切换配色。背景和窗体纹理来自 BA 前端风格技能的公开净版；本 fork 保留自有 `NET` / `laochan.svg` 品牌，未引入上游 RinNET 字标。点击反馈使用 [ba-click-fx](https://github.com/CialloKing/ba-click-fx/tree/da861a75bccaf0d8bc6de51596a3e180c0983c98) v1.3.9（仅在 `ba` 主题按需懒加载，遵循系统的减少动态效果设置）。许可见 [BA 素材声明](public/assets/ba-notices.txt)。
+在页脚主题菜单的「界面风格」中选择「蔚蓝档案」，可在「明暗模式」里切换配色。背景和窗体纹理来自 BA 前端风格技能的公开净版；`ba` 主题下的 `LCDXNET` 字标使用 [bluearchive-logo](https://github.com/nulla2011/bluearchive-logo/tree/08ae82cb5670aa5aeab6b4f9c1073149ab454b2e) 生成（浅色与深色各一版），其余主题及首页圆环图标仍保留自有 `NET` / `laochan.svg` 品牌。点击反馈使用 [ba-click-fx](https://github.com/CialloKing/ba-click-fx/tree/da861a75bccaf0d8bc6de51596a3e180c0983c98) v1.3.9（仅在 `ba` 主题按需懒加载，遵循系统的减少动态效果设置）。许可见 [BA 素材声明](public/assets/ba-notices.txt)。
 
 ---
 
