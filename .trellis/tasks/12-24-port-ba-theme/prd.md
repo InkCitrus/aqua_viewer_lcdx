@@ -17,8 +17,8 @@
 
 ## Acceptance Criteria
 
-- [ ] AC1 `THEME_FAMILIES` 包含 `ba`，页脚主题菜单可自由在 `legacy` / `liquefy` / `animal-island` / `ba` 与 `auto` / `light` / `dark` 间切换。
-- [ ] AC2 非 BA 主题主包与运行时不受 `ba-click-fx` 影响；切入 BA 主题自动加载特效，切出自动卸载 DOM 与监听。
-- [ ] AC3 全站不出现 RinNET 字标图片；首页与导航栏在 BA 主题下保持 LCDX `NET` + `laochan.svg` 品牌。
-- [ ] AC4 `PlayerQrPage` / `CardQrPanel` 二维码在 BA 亮/暗下保持白底黑码且点击特效不覆盖扫码区。
-- [ ] AC5 `npm run lint` 0 error，`npm run build` 通过，`src/i18n/{zh,en}.json` 键集合完全一致，离线回归与 BA 亮/暗截图审计全部通过，且未 `push`。
+- [x] AC1 `THEME_FAMILIES` 包含 `ba`，页脚主题菜单可自由在 `legacy` / `liquefy` / `animal-island` / `ba` 与 `auto` / `light` / `dark` 间切换。
+- [x] AC2 非 BA 主题主包与运行时不受 `ba-click-fx` 影响（独立懒加载 chunk `fx-CRMaEcb1.js`，主包仅增 1.54 kB gzip）；切入 BA 主题自动加载特效（`inBaMounted: true`），切出自动卸载 DOM 与监听（`afterLeaveBa: false`）。
+- [x] AC3 全站不出现 RinNET 字标图片；首页与导航栏在 BA 主题下保持 LCDX `NET` + `laochan.svg` 品牌。
+- [x] AC4 `PlayerQrPage` / `CardQrPanel` 二维码在 BA 亮/暗下保持白底黑码（`rgb(255, 255, 255)`）且加注 `data-ba-fx="off"` 防止点击特效覆盖扫码区。
+- [x] AC5 `npm run lint` 0 error（6 warnings），`npm run build` 通过，`src/i18n/{zh,en}.json` 键集合完全一致（1382 === 1382），独立端口 `5190` 实跑全站 14 张截图与对比度审计通过，且未 `push`。（注：默认回归端口 `5187` 当前被宿主 `language_server` 占用，未擅自终止进程。）

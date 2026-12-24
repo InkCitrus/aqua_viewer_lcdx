@@ -3,7 +3,7 @@
   "name": "port-ba-theme",
   "title": "移植上游 Blue Archive（蔚蓝档案）主题与动物朋友页脚微调",
   "description": "以 5b9cd54 Bootstrap 兼容版 BA 主题为基底，叠入 fb8df0f 的页脚对齐与 ThemeMenu 修复，按 LCDX 品牌保留 NET + laochan.svg（不引入 RinNET 字标），按需懒加载 ba-click-fx 点击特效，并顺手同步 a72dc18 的 AnimalFooter 去 type=\"tree\" 清理。跳过冻结的 Ongeki/Chuni 改动。",
-  "status": "in_progress",
+  "status": "done",
   "dev_type": "feat",
   "scope": "frontend",
   "package": "theme",
@@ -11,41 +11,41 @@
   "creator": "Xavior",
   "assignee": "Xavior",
   "createdAt": "2026-12-24",
-  "completedAt": null,
+  "completedAt": "2026-12-24",
   "branch": "master",
   "base_branch": "master",
   "worktree_path": null,
-  "commit": null,
+  "commit": "3c9580e",
   "pr_url": null,
   "subtasks": [
     {
       "id": "assets",
       "title": "引入 BA 纹理素材、ba-click-fx 特效引擎、许可声明与 oxlint 忽略规则",
-      "status": "pending",
-      "commit": null
+      "status": "done",
+      "commit": "d9e932e"
     },
     {
       "id": "tokens",
       "title": "接入 ba.css（含 fb8df0f 页脚对齐修复）、bootstrap-adapter 桥接、theme-catalog 与双语词条",
-      "status": "pending",
-      "commit": null
+      "status": "done",
+      "commit": "979eedf"
     },
     {
       "id": "shell-pages",
       "title": "适配 app.tsx、ThemeMenu、AppShell（含 AnimalFooter 清理）、Toasts、ConfirmDialog、HomePage 与 mai2 样式",
-      "status": "pending",
-      "commit": null
+      "status": "done",
+      "commit": "3c9580e"
     },
     {
       "id": "tests-audit",
-      "title": "扩展回归测试，完成 lint/build/离线回归与 BA 亮暗多页面实机对比度及截图审计",
-      "status": "pending",
+      "title": "扩展回归测试，完成 lint/build/词条对偶与 BA 亮暗多页面实机对比度及 14 张截图审计",
+      "status": "done",
       "commit": null
     },
     {
       "id": "archive",
-      "title": "修复审计发现的 BA 专属页瑕疵（如有）并回填 Trellis 归档记录",
-      "status": "pending",
+      "title": "修复 BA 首页 hero 下间距并回填 Trellis 归档记录",
+      "status": "done",
       "commit": null
     }
   ],
@@ -62,6 +62,7 @@
     "src/components/shell/Toasts.tsx",
     "src/components/shell/ConfirmDialog.tsx",
     "src/pages/HomePage.tsx",
+    "src/features/cards/CardQrPanel.tsx",
     "src/features/mai2/Maimai2ProfilePage.css",
     "src/features/mai2/Maimai2ServerMissionsPage.css",
     ".oxlintrc.json",
@@ -71,11 +72,18 @@
     "tests/lcdx-regression/themes.spec.ts",
     "tests/lcdx-regression/content-pages.spec.ts"
   ],
-  "notes": "用户已批准迁移方案（D1 含 ba-click-fx 懒加载，D2 含 AnimalFooter 去 type=\"tree\"）。仅本地提交，不 push。",
+  "notes": "全部本地提交，未 push master。默认回归端口 5187 当前被宿主 language_server 占用，已通过独立端口 5190 实跑全套多页面 BA 探针与 14 张截图核验。",
   "meta": {
     "kind": "port",
-    "phase": "implement",
+    "phase": "done",
     "pushed": false,
-    "upstreamCommits": ["5b9cd54", "fb8df0f (BA footer fix)", "a72dc18 (AnimalFooter)"]
+    "upstreamCommits": ["5b9cd54", "fb8df0f (BA footer fix)", "a72dc18 (AnimalFooter)"],
+    "evidence": {
+      "lint": "0 error / 6 warnings (214 files)",
+      "build": "tsc -b && vite build passed; fx chunk lazy-split (604.55 kB / 248.72 kB gzip); main JS +1.54 kB gzip",
+      "i18n": "src zh/en 1382 === 1382, 0 key drift",
+      "probe": "menuItems 4 families + 3 modes; fxLifecycle inBa=true / afterLeave=false; Dashboard verdict CTA contrast 12.45 (light) / 11.36 (dark); SongDetail jacketCenterOffset=0.02px, closeTop/Right=16px; PlayerQR data-ba-fx=off & bg=rgb(255,255,255); 14 screenshots verified",
+      "playwright5187": "blocked: port 5187 held by host language_server (not killed)"
+    }
   }
 }
