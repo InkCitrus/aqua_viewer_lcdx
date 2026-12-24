@@ -79,7 +79,7 @@ test('LCDX OTHERS maps to the upstream Other category and filter', async ({ page
   await expect(page).toHaveURL(/type=other/);
 });
 
-for (const family of ['legacy', 'liquefy', 'animal-island']) {
+for (const family of ['legacy', 'liquefy', 'animal-island', 'ba']) {
   for (const width of [1280, 390]) {
     test('KOP ' + family + ' at ' + width + ' keeps legacy table geometry', async ({ page }, testInfo) => {
       await setup(page);

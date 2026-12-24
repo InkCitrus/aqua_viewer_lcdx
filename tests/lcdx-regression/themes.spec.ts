@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { setup, ok } from './fixture';
 
-for (const family of ['legacy', 'liquefy', 'animal-island']) {
+for (const family of ['legacy', 'liquefy', 'animal-island', 'ba']) {
   for (const colorTheme of ['light', 'dark']) {
     test(family + ' ' + colorTheme + ' preserves cabinet UI at mobile width', async ({ page }, testInfo) => {
       await setup(page);

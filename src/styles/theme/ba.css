@@ -551,6 +551,10 @@
 
 [data-theme='ba'] .home-hero + hr { display: none; }
 
+[data-theme='ba'] .home-hero + hr + .row {
+  margin-top: 2.5rem;
+}
+
 /* Shared forms, menus, and themed surfaces, including portals. */
 [data-theme='ba'] :is(.card, [data-slot='card']) {
   box-shadow: var(--ui-shadow-sm);
