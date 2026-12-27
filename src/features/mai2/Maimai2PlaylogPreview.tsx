@@ -72,7 +72,7 @@ function Result({ item }: { item: Maimai2Playlog }) {
         )}
         <div>
           <Art name="info_base_01" />
-          <strong>TRACK {String(item.trackNo).padStart(2, '0')}</strong>
+          <strong>{`TRACK ${String(item.trackNo).padStart(2, '0')}`}</strong>
           {Number.isNaN(time.getTime()) ? '―' : playTime.format(time)}
         </div>
       </div>
@@ -92,14 +92,14 @@ function Result({ item }: { item: Maimai2Playlog }) {
           <div className="log-results">
             <div className="log-label"><Art name="playlog/achievement" alt="ACHIEVEMENT" /></div>
             {item.isAchieveNewRecord && <Art className="log-new" name="playlog/newrecord" alt="NEW RECORD" />}
-            <div className="log-achievement">{whole}<span>.{fraction}%</span></div>
+            <div className="log-achievement">{whole}<span>{`.${fraction}%`}</span></div>
             {rank && <Art className="log-rank" name={`playlog/${rank.toLowerCase().replace('+', 'plus')}`} alt={rank} />}
             <Art className="log-divider" name="line_02" />
             <div className="log-awards">
               <div className="log-score">
                 <Art name="playlog/deluxscore" alt="でらっくスコア" />
                 {item.isDeluxscoreNewRecord && <Art className="log-new" name="playlog/newrecord" alt="NEW RECORD" />}
-                {item.deluxscore.toLocaleString('ja-JP')} / {(item.totalCombo * 3).toLocaleString('ja-JP')}
+                {`${item.deluxscore.toLocaleString('ja-JP')} / ${(item.totalCombo * 3).toLocaleString('ja-JP')}`}
                 {stars > 0 && <Art className="log-stars" name={`playlog/dxstar_${stars}`} alt={'★'.repeat(stars)} />}
               </div>
               <Art className="log-medal" name={`playlog/${combo}`} alt={comboLabel} />
@@ -129,15 +129,17 @@ function TourMembers({ item }: { item: Maimai2Playlog }) {
           return (
             <div className="log-member" key={slot}>
               <Art className="log-portrait-frame" name="playlog/back_character" />
-              <div className="log-portrait">
-                <span>#{id}</span>
-                {enableImages && (
-                  <img
-                    src={`${assetsHost}assets/mai2/chara/UI_Chara_${String(id).padStart(6, '0')}.webp`}
-                    alt={`#${id}`}
-                    onError={(event) => { event.currentTarget.hidden = true; }}
-                  />
-                )}
+              <div className="log-portrait-anchor">
+                <div className="log-portrait">
+                  <span>#{id}</span>
+                  {enableImages && (
+                    <img
+                      src={`${assetsHost}assets/mai2/chara/UI_Chara_${String(id).padStart(6, '0')}.webp`}
+                      alt={`#${id}`}
+                      onError={(event) => { event.currentTarget.hidden = true; }}
+                    />
+                  )}
+                </div>
               </div>
               {awakening != null && (
                 <div className="log-awakening">
@@ -145,7 +147,7 @@ function TourMembers({ item }: { item: Maimai2Playlog }) {
                   <span>{awakening}</span>
                 </div>
               )}
-              {level != null && <div className="log-member-level">Lv{level}</div>}
+              {level != null && <div className="log-member-level">{`Lv${level}`}</div>}
             </div>
           );
         })}
@@ -191,11 +193,11 @@ function Details({ item }: { item: Maimai2Playlog }) {
           <Art name={`rating_base_${frame}`} alt="RATING" />
           <span>{item.afterRating}</span>
           <Art name={`playlog/rating_${delta > 0 ? 'up' : delta < 0 ? 'down' : 'keep'}`} />
-          <div>({delta >= 0 ? '+' : ''}{delta})</div>
+          <div>{`(${delta >= 0 ? '+' : ''}${delta})`}</div>
         </div>
       </div>
       <div className="log-max">
-        <div className="log-score"><Art name="playlog/maxcombo" alt="MAX COMBO" />{item.maxCombo}/{item.totalCombo}</div>
+        <div className="log-score"><Art name="playlog/maxcombo" alt="MAX COMBO" />{`${item.maxCombo}/${item.totalCombo}`}</div>
         <div className="log-score">
           <Art name="playlog/maxsync" alt="MAX SYNC" />
           {item.playerNum > 1 ? `${item.maxSync}/${item.totalSync}` : '―'}

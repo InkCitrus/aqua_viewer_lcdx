@@ -1,4 +1,11 @@
-/* The dialog follows the portal theme. Inside it the record has DX NET's own fixed palette. */
+/* Theme borders shrink the 480px record. Glass filters also change image rasterization. */
+[data-theme] .mai2-preview-dialog[data-slot="dialog-content"] {
+  border-width: 0 !important;
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .mai2-preview-dialog {
   width: min(480px, 100vw - 12px);
   max-width: none;
@@ -42,6 +49,8 @@
   background: #51bcf3;
   text-align: left;
   font: 14px/19.2px "ヒラギノ角ゴ Pro W3", "メイリオ", Meiryo, "ＭＳ Ｐゴシック", "MS P Gothic", sans-serif;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
   letter-spacing: normal;
   color-scheme: light;
 }
@@ -50,8 +59,7 @@
 .mai2-playlog .log-background { position: absolute; inset: -227px 0 auto; z-index: -1; }
 .mai2-playlog .log-title {
   width: 410px;
-  height: 47px;
-  margin: 0 25px 23.5px;
+  margin: 0 25px 23.6px;
   vertical-align: top;
 }
 .mai2-playlog span.log-title {
@@ -91,7 +99,7 @@
   line-height: 38px;
 }
 .mai2-playlog .log-track > div img { position: absolute; inset: auto 0 0; z-index: -1; }
-.mai2-playlog .log-track strong { margin-right: 11px; color: #e60000; }
+.mai2-playlog .log-track strong { margin-right: 11px; color: #e60000; letter-spacing: normal; }
 .mai2-playlog .log-utage { position: absolute; top: 30%; left: 19%; width: 56px; height: 26px; font-size: 12px; }
 .mai2-playlog .log-utage span { position: absolute; top: 9%; left: 15%; width: 40px; text-align: center; }
 
@@ -120,17 +128,17 @@
   margin: 17px 60px 5px 5px;
   padding: 5px 5px 5px 10px;
   font-size: 13px;
-  overflow-wrap: anywhere;
+  word-break: break-all;
 }
 .mai2-playlog .log-level {
   position: absolute;
+  overflow: hidden;
   top: 9px;
   right: 9px;
   width: 45px;
   height: 43px;
   padding-top: 17px;
   text-align: center;
-  background: white;
   border-radius: 5px;
 }
 .mai2-playlog .log-level img { position: absolute; inset: 0; }
@@ -142,11 +150,11 @@
   width: 192px;
   height: 192px;
   border: 1px solid black;
-  background: #efefef;
   color: #777;
 }
+.mai2-playlog .log-jacket:not(:has(img)) { background: #efefef; }
 .mai2-playlog .log-jacket img { width: 190px; height: 190px; object-fit: cover; }
-.mai2-playlog .log-kind { position: absolute; inset: 0 auto auto 0; height: 16px; background: white; border-radius: 5px; font-size: 10px; }
+.mai2-playlog .log-kind { position: absolute; inset: 0 auto auto 0; height: 16px; font-size: 10px; }
 .mai2-playlog .log-results { width: 250px; overflow: hidden; color: white; }
 .mai2-playlog .log-label {
   width: 135px;
@@ -164,7 +172,7 @@
   text-align: right;
   line-height: 0;
   font-size: 29px;
-  text-shadow: 1px 1px black, -1px -1px black, 1px -1px black, -1px 1px black, 0 1px black, 0 -1px black, 1px 0 black, -1px 0 black;
+  text-shadow: 1px 1px black, -1px -1px black, -1px 1px black, 1px -1px black, 0 1px black, 0 -1px black, -1px 0 black, 1px 0 black;
 }
 .mai2-playlog .log-achievement span { font-size: 20px; line-height: 19.2px; }
 .mai2-playlog .log-new { position: absolute; top: 27px; right: 100px; width: 73px; color: #ff7800; font: bold 10px/12px sans-serif; }
@@ -184,7 +192,7 @@
 }
 .mai2-playlog .log-score {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   border-radius: 5px;
   padding: 5px;
@@ -215,20 +223,28 @@
   text-align: center;
 }
 .mai2-playlog .log-portrait-frame { position: absolute; left: 8px; top: 15px; width: 73px; }
+/* Scale the crop and its rim about the center of the member slot, as in DX NET. */
+.mai2-playlog .log-portrait-anchor {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: scale(0.5);
+}
 .mai2-playlog .log-portrait {
   position: absolute;
-  top: 14px;
-  left: calc(50% - 35.5px);
-  width: 72px;
-  height: 72.5px;
+  top: -12px;
+  left: -71px;
+  width: 144px;
+  height: 145px;
+  font-size: 24px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  border: 2.5px solid white;
+  border-radius: 100px;
+  border: 5px solid white;
   background: #83dbf8;
   overflow: hidden;
 }
-.mai2-playlog .log-portrait img { position: absolute; top: -15px; left: -30px; width: 128px; max-width: none; }
+.mai2-playlog .log-portrait img { position: absolute; top: -30px; left: -61px; width: 256px; height: 256px; max-width: none; }
 .mai2-playlog .log-portrait:has(img:not([hidden])) span { display: none; }
 .mai2-playlog .log-awakening { position: absolute; top: 4px; left: 3px; height: 25px; font-size: 11px; }
 .mai2-playlog .log-awakening img { height: 25px; }
@@ -294,7 +310,7 @@
 
 .mai2-playlog .log-rating { width: 142px; position: relative; font-size: 11px; padding-top: 3px; }
 .mai2-playlog .log-rating > :first-child { height: 30px; }
-.mai2-playlog .log-rating > span:nth-child(2) { position: absolute; top: 7px; left: 24px; width: 73px; text-align: right; color: white; font-size: 16px; line-height: 21px; }
+.mai2-playlog .log-rating > span:nth-child(2) { position: absolute; top: 7px; left: 24.25px; width: 73px; text-align: right; color: white; font-size: 16px; line-height: 21px; }
 .mai2-playlog .log-rating > span:first-child {
   display: inline-block;
   width: 103px;
@@ -305,17 +321,20 @@
   font: bold 9px/20px sans-serif;
 }
 .mai2-playlog .log-rating > img:nth-child(3) { position: absolute; right: 0; top: 10px; height: 20px; }
-.mai2-playlog .log-rating > div { position: absolute; right: 0; top: 30px; min-width: 36px; white-space: nowrap; }
+.mai2-playlog .log-rating > div { position: absolute; right: 0; top: 30px; min-width: 35.75px; white-space: nowrap; }
 .mai2-playlog .log-max { padding: 0 5px; gap: 5px; }
 .mai2-playlog .log-max > div:first-child { width: 50%; }
 .mai2-playlog .log-max > div:last-child { flex: 1; }
 .mai2-playlog .log-max img { height: 20px; }
-.mai2-playlog .log-toggle { display: flex; align-items: center; justify-content: space-between; padding: 5px 5px 5px 15px; margin-top: 10px; overflow-wrap: anywhere; }
+.mai2-playlog .log-toggle { display: flex; align-items: center; justify-content: space-between; padding: 5px 5px 5px 15px; margin-top: 10px; word-break: break-all; }
 .mai2-playlog .log-toggle button { flex: none; cursor: pointer; }
+.mai2-playlog .log-toggle:not(:has(.log-player)) > div { align-self: flex-start; padding-top: 5px; }
 .mai2-playlog .log-toggle button img { height: 30px; }
 .mai2-playlog .log-toggle:has(.log-player) { padding: 5px; border: 2px solid black; background: #fff9; }
+.mai2-playlog .log-toggle:has(.log-player) button { align-self: flex-start; margin-top: 15px; line-height: 0; }
 .mai2-playlog .log-player { display: inline-block; vertical-align: top; width: 120px; padding: 3px; font-size: 11px; line-height: 16px; margin-top: 3px; }
 .mai2-playlog .log-player[data-diff] { margin-top: 2px; padding: 4px; }
+.mai2-playlog .log-player:not([data-diff]) { position: static; border-radius: 5px; }
 .mai2-playlog .log-player-heading { display: flex; height: 16px; }
 .mai2-playlog .log-player-heading img { height: 16px; }
 .mai2-playlog .log-player-heading img:last-child { margin-left: auto; }
@@ -331,7 +350,8 @@
   text-shadow: 1px 1px var(--edge);
 }
 .mai2-playlog .log-track > div:not(:has(img)) { height: 26px; line-height: 26px; background: white; border-radius: 13px; box-shadow: 1px 3px #0006; }
-.mai2-playlog .log-level::before {
+.mai2-playlog span.log-kind, .mai2-playlog .log-level:not(:has(img)) { background: white; border-radius: 5px; }
+.mai2-playlog .log-level:not(:has(img))::before {
   content: "LEVEL";
   position: absolute;
   inset: 0 0 auto;

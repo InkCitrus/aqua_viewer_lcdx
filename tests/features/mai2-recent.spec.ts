@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem('currentAccount', JSON.stringify({ tokenType: 'Bearer', accessToken: 'fixture' }));
     localStorage.setItem('currentUser', JSON.stringify(user));
     localStorage.setItem('lang', 'zh');
-    localStorage.setItem('themeFamily', 'legacy');
+    if (!localStorage.getItem('themeFamily')) localStorage.setItem('themeFamily', 'legacy');
     localStorage.setItem('dbVersion', '6');
   }, user);
 
@@ -135,8 +135,8 @@ test('Japanese title, tour badges and visibility controls work with images enabl
   await page.setViewportSize({ width: 850, height: 1050 });
   // Stand-ins with the same intrinsic sizes keep this test independent of the CDNs.
   const sizes: Record<string, [number, number]> = {
-    'title_playlog.png': [524, 60], 'btn_off.png': [222, 100], 'btn_on.png': [222, 100],
-    'reborn_star_base_01.png': [52, 28], 'dxstar_4.png': [94, 16], 'newrecord.png': [110, 18],
+    'title_playlog.png': [524, 60], 'btn_off.png': [182, 82], 'btn_on.png': [182, 82],
+    'reborn_star_base_01.png': [52, 28], 'dxstar_4.png': [94, 16], 'newrecord.png': [177, 29],
     'rating_base_rainbow_kiwami.png': [296, 86],
   };
   await page.route(/^https:\/\/maimaidx(?:-eng\.com|\.jp)\/maimai-mobile\/img\//, (route) => {
@@ -164,4 +164,32 @@ test('Japanese title, tour badges and visibility controls work with images enabl
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(toggle.locator('img')).toHaveAttribute('src', 'https://maimaidx.jp/maimai-mobile/img/btn_on.png');
   await expect(dialog.getByText('Fixture Arcade')).toBeHidden();
+});
+
+test('portal themes preserve the Japanese record width, typography and portrait crop', async ({ page }) => {
+  await page.setViewportSize({ width: 850, height: 1050 });
+  await page.route('**/assets/mai2/chara/**', (route) => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
+  }));
+  for (const theme of ['legacy', 'liquefy', 'animal-island', 'ba']) {
+    await page.evaluate((family) => localStorage.setItem('themeFamily', family), theme);
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await page.locator('.record > .panel').filter({ hasText: 'Fixture Utage' })
+      .getByRole('button', { name: '生成仿制界面' }).click();
+    const record = page.locator('.mai2-playlog');
+    await expect(record.locator('.log-track strong')).toHaveCSS('letter-spacing', 'normal');
+    await expect(record.locator('.log-achievement')).toHaveCSS('font-size', '29px');
+    await expect(record.locator('.log-achievement span')).toHaveCSS('font-size', '20px');
+    await expect(record.locator('.log-portrait img').first()).toBeVisible();
+    // Measure rendered pixels after the dialog's entrance animation, including the 1:2 crop.
+    await expect.poll(() => record.evaluate((el) => {
+      const slot = el.querySelector('.log-member')!.getBoundingClientRect();
+      const crop = el.querySelector('.log-portrait')!.getBoundingClientRect();
+      const image = el.querySelector('.log-portrait img')!.getBoundingClientRect();
+      return [el.getBoundingClientRect().width, crop.width, crop.height, image.width,
+        image.left - crop.left, image.top - crop.top, crop.top - slot.top];
+    }), { message: theme }).toEqual([480, 72, 72.5, 128, -28, -12.5, 14]);
+  }
 });
