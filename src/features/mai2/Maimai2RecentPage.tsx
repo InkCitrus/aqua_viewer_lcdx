@@ -10,7 +10,7 @@ import { getCurrentUser, loadUser } from '@/lib/user';
 import { assetsHost, enableImages } from '@/lib/utils';
 import { Maimai2Pagination } from './Maimai2Pagination';
 import { Maimai2PlaylogPreview } from './Maimai2PlaylogPreview';
-import { dxStars, jacketUrl, judgments, scoreRanks } from './playlog';
+import { dxStars, isUtage, jacketUrl, judgments, scoreRanks } from './playlog';
 import { Maimai2SongDetail } from './Maimai2SongDetail';
 import type { Maimai2Music, Maimai2Playlog } from './models';
 import './Maimai2RecentPage.css';
@@ -50,7 +50,7 @@ function rankIcon(rank: number): string {
 
 function DifficultyBadge({ item }: { item: Maimai2Playlog }) {
   if (!item.songInfo) return null;
-  if (item.level === 9) {
+  if (isUtage(item.level, item.musicId)) {
     return <span className="difficulty difficulty-utage tag rounded-full">U﹒TA﹒GE</span>;
   }
   const label = difficultyLabels[item.level];

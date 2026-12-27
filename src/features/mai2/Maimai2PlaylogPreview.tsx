@@ -4,7 +4,7 @@ import { ActionButton } from '@/components/shared/Actions';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { assetsHost, enableImages } from '@/lib/utils';
 import type { Maimai2Playlog } from './models';
-import { dxStars, jacketUrl, judgments, scoreRanks } from './playlog';
+import { dxStars, isUtage, jacketUrl, judgments, scoreRanks } from './playlog';
 import './Maimai2PlaylogPreview.css';
 
 const difficulties = ['basic', 'advanced', 'expert', 'master', 'remaster'];
@@ -14,8 +14,10 @@ const syncs = [
 ];
 const placements = ['1st', '2nd', '3rd', '4th'];
 const grades = ['CRITICAL PERFECT', 'PERFECT', 'GREAT', 'GOOD', 'MISS'];
+// CiRCLE PLUS rating plates: https://info-maimai.sega.jp/8674/
 const ratingFrames = [
-  [15000, 'rainbow'], [14500, 'platinum'], [14000, 'gold'], [13000, 'silver'], [12000, 'bronze'],
+  [16000, 'rainbow_kiwami'], [15000, 'rainbow'], [14500, 'platinum'], [14000, 'gold'],
+  [13000, 'silver'], [12000, 'bronze'],
   [10000, 'purple'], [7000, 'red'], [4000, 'orange'], [2000, 'green'], [1000, 'blue'],
 ] as const;
 const playTime = new Intl.DateTimeFormat('ja-JP', {
@@ -23,17 +25,19 @@ const playTime = new Intl.DateTimeFormat('ja-JP', {
 });
 
 function difficulty(level: number, musicId: number) {
-  return level === 9 || musicId >= 100_000 ? 'utage' : difficulties[level];
+  return isUtage(level, musicId) ? 'utage' : difficulties[level];
 }
 
 // Use only known static image names. Fall back to labels if remote artwork is unavailable.
 function Art({ name, alt, className }: { name: string; alt?: string; className?: string }) {
   const [failed, setFailed] = useState(false);
   if (!enableImages || failed) return alt != null ? <span className={className}>{alt}</span> : null;
+  // The international title and visibility buttons contain English text.
+  const host = ['title_playlog', 'btn_on', 'btn_off'].includes(name) ? 'maimaidx.jp' : 'maimaidx-eng.com';
   return (
     <img
       className={className}
-      src={`https://maimaidx-eng.com/maimai-mobile/img/${name}.png`}
+      src={`https://${host}/maimai-mobile/img/${name}.png`}
       referrerPolicy="no-referrer"
       alt={alt ?? ''}
       onError={() => setFailed(true)}
@@ -73,10 +77,7 @@ function Result({ item }: { item: Maimai2Playlog }) {
         </div>
       </div>
       <div className="log-result" data-diff={diff}>
-        <div className="log-song">
-          {item.isClear && <Art className="log-clear" name="playlog/clear" alt="CLEAR!" />}
-          {item.songInfo?.name ?? `musicId:${item.musicId}`}
-        </div>
+        <div className="log-song">{item.songInfo?.name ?? `musicId:${item.musicId}`}</div>
         <div className="log-level">
           <Art name="back_music_level" />
           <span>{level ? `${Math.floor(level / 10)}${level % 10 >= 6 ? '+' : ''}${utage ? '?' : ''}` : '―'}</span>
@@ -93,6 +94,7 @@ function Result({ item }: { item: Maimai2Playlog }) {
             {item.isAchieveNewRecord && <Art className="log-new" name="playlog/newrecord" alt="NEW RECORD" />}
             <div className="log-achievement">{whole}<span>.{fraction}%</span></div>
             {rank && <Art className="log-rank" name={`playlog/${rank.toLowerCase().replace('+', 'plus')}`} alt={rank} />}
+            <Art className="log-divider" name="line_02" />
             <div className="log-awards">
               <div className="log-score">
                 <Art name="playlog/deluxscore" alt="でらっくスコア" />
@@ -117,30 +119,37 @@ function TourMembers({ item }: { item: Maimai2Playlog }) {
 
   return (
     <div className="log-tour">
+      <Art className="log-tour-line" name="line_01" />
       <Art name="playlog/character" alt="つあーメンバー" />
       <div className="log-members">
         {members.map((slot) => {
-          const id = String(item[`characterId${slot}`]).padStart(6, '0');
+          const id = item[`characterId${slot}`];
           const level = item[`characterLevel${slot}`];
-          const stars = item[`characterAwakening${slot}`];
+          const awakening = item[`characterAwakening${slot}`];
           return (
             <div className="log-member" key={slot}>
+              <Art className="log-portrait-frame" name="playlog/back_character" />
               <div className="log-portrait">
+                <span>#{id}</span>
                 {enableImages && (
                   <img
-                    src={`${assetsHost}assets/mai2/chara/UI_Chara_${id}.webp`}
-                    alt=""
+                    src={`${assetsHost}assets/mai2/chara/UI_Chara_${String(id).padStart(6, '0')}.webp`}
+                    alt={`#${id}`}
                     onError={(event) => { event.currentTarget.hidden = true; }}
                   />
                 )}
               </div>
-              {stars != null && <span><Art name="icon_star" alt="★" />×{stars}</span>}
+              {awakening != null && (
+                <div className="log-awakening">
+                  <Art name="reborn_star_base_01" alt="★" />
+                  <span>{awakening}</span>
+                </div>
+              )}
               {level != null && <div className="log-member-level">Lv{level}</div>}
             </div>
           );
         })}
       </div>
-      <Art name="line_01" />
     </div>
   );
 }
@@ -150,7 +159,6 @@ function Details({ item }: { item: Maimai2Playlog }) {
   const frame = ratingFrames.find(([minimum]) => item.afterRating >= minimum)?.[1] ?? 'normal';
   return (
     <div className="log-details">
-      <TourMembers item={item} />
       <div className="log-heading">
         <Art name="playlog/detail" alt="詳細" />
         {item.isFastLateDisp !== false && (
@@ -193,6 +201,7 @@ function Details({ item }: { item: Maimai2Playlog }) {
           {item.playerNum > 1 ? `${item.maxSync}/${item.totalSync}` : '―'}
         </div>
       </div>
+      <TourMembers item={item} />
     </div>
   );
 }
@@ -220,7 +229,7 @@ function Playlog({ item }: { item: Maimai2Playlog }) {
     <div className="log-frame">
       <div className="mai2-playlog" lang="ja">
         <Art className="log-background" name="back_base" />
-        <div className="log-title">プレイ履歴</div>
+        <Art className="log-title" name="title_playlog" alt="プレイ履歴" />
         <Result item={item} />
         <Details item={item} />
         {item.placeName && <ToggleRow label="店舗名の表示">{item.placeName}</ToggleRow>}
@@ -231,8 +240,10 @@ function Playlog({ item }: { item: Maimai2Playlog }) {
               const diff = player ? difficulty(level, item.musicId) : undefined;
               return (
                 <div className="log-player" data-diff={diff} key={index}>
-                  {diff && <Art name={`diff_${diff}`} alt={diff.toUpperCase()} />}
-                  <Art name="icon_each" />
+                  <div className="log-player-heading">
+                    {diff && <Art name={`diff_${diff}`} alt={diff.toUpperCase()} />}
+                    <Art name="icon_each" />
+                  </div>
                   <div>{player || '―'}</div>
                 </div>
               );

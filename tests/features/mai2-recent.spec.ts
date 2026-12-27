@@ -36,17 +36,29 @@ test.beforeEach(async ({ page }) => {
     playedUserName1: 'Guest A', playedMusicLevel1: 9, maxSync: 201, totalSync: 554, syncStatus: 5,
     characterId1: 42, characterLevel1: 27, characterAwakening1: 2, afterRating: 13999,
   };
+  const utage = { musicId: 100003, name: 'Fixture Utage', details: [{ levelDecimal: 142, utageKanji: '星' }] };
+  const tour = {
+    ...play, musicId: utage.musicId, level: 0, playlogId: 98,
+    isAchieveNewRecord: true, isDeluxscoreNewRecord: true, beforeRating: 15999, afterRating: 16000,
+    characterId1: 7, characterLevel1: 1, characterAwakening1: 0,
+    characterId2: 42, characterLevel2: 27, characterAwakening2: 2,
+    characterId3: 108, characterLevel3: 14, characterAwakening3: 1,
+    characterId4: 1234, characterLevel4: 43, characterAwakening4: 4,
+    characterId5: 5678, characterLevel5: 35, characterAwakening5: 3,
+  };
+  const content = [play, earlier, unknown, tour];
   const responses: Record<string, unknown> = {
     '/api/account/status': { data: { banned: false, eulaRequired: false } },
     '/api/user/me': { status: { code: 92001 }, data: user },
     '/api/static/dbVersion': { state: 'Success', version: { major: 6 } },
-    '/api/game/maimai2/data/musicList': [song],
-    '/api/game/maimai2/recent': { content: [play, earlier, unknown], totalElements: 3 },
+    '/api/game/maimai2/data/musicList': [song, utage],
+    '/api/game/maimai2/recent': { content, totalElements: content.length },
   };
   await page.route('/api/**', (route) => route.fulfill({
     json: responses[new URL(route.request().url()).pathname] ?? [],
   }));
   // Exercise the offline labels without sending test results to an image host.
+  await page.route('https://maimaidx.jp/**', (route) => route.abort());
   await page.route('https://maimaidx-eng.com/**', (route) => route.abort());
   await page.route('**/assets/mai2/**', (route) => route.abort());
   await page.goto('/mai2/recent');
@@ -65,6 +77,7 @@ test('each recent play opens its own result and returns to the same list', async
     await expect(dialog).toContainText(index === 0 ? '980 / 1,023' : '960 / 1,023');
     await expect(dialog).toContainText(index === 0 ? 'TRACK 02' : 'TRACK 01');
     await expect(dialog.getByRole('row', { name: /TAP/ })).toContainText(String(taps));
+    await expect(dialog.locator('.log-tour')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL('/mai2/recent');
@@ -95,4 +108,60 @@ test('multiplayer preview works without catalog data or images', async ({ page }
   await expect(venue).toBeHidden();
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
+});
+
+test('level-zero UTAGE play shows all five tour members below the scores without images', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const card = page.locator('.record > .panel').filter({ hasText: 'Fixture Utage' });
+  await expect(card).toContainText('U﹒TA﹒GE');
+  await card.getByRole('button', { name: '生成仿制界面' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.log-track[data-diff="utage"] .log-utage')).toHaveText('星');
+  const members = dialog.locator('.log-tour .log-member');
+  await expect(members).toHaveCount(5);
+  await expect(members.locator('.log-portrait')).toHaveText(['#7', '#42', '#108', '#1234', '#5678']);
+  await expect(members.first().getByText('#7', { exact: true })).toBeVisible();
+  await expect(members.locator('.log-awakening')).toHaveText(['★0', '★2', '★1', '★4', '★3']);
+  const layout = await dialog.locator('.log-frame').evaluate((el) => ({
+    overflow: el.scrollWidth - el.clientWidth,
+    scoresBottom: el.querySelector('.log-max')!.getBoundingClientRect().bottom,
+    tourTop: el.querySelector('.log-tour')!.getBoundingClientRect().top,
+  }));
+  expect(layout.overflow).toBeLessThanOrEqual(1);
+  expect(layout.tourTop).toBeGreaterThanOrEqual(layout.scoresBottom);
+});
+
+test('Japanese title, tour badges and visibility controls work with images enabled', async ({ page }) => {
+  await page.setViewportSize({ width: 850, height: 1050 });
+  // Stand-ins with the same intrinsic sizes keep this test independent of the CDNs.
+  const sizes: Record<string, [number, number]> = {
+    'title_playlog.png': [524, 60], 'btn_off.png': [222, 100], 'btn_on.png': [222, 100],
+    'reborn_star_base_01.png': [52, 28], 'dxstar_4.png': [94, 16], 'newrecord.png': [110, 18],
+    'rating_base_rainbow_kiwami.png': [296, 86],
+  };
+  await page.route(/^https:\/\/maimaidx(?:-eng\.com|\.jp)\/maimai-mobile\/img\//, (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').pop()!;
+    const size = sizes[file];
+    if (!size) return route.abort();
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}"/>`,
+    });
+  });
+  await page.locator('.record > .panel').filter({ hasText: 'Fixture Utage' })
+    .getByRole('button', { name: '生成仿制界面' }).click();
+  const dialog = page.getByRole('dialog');
+  const title = dialog.getByRole('img', { name: 'プレイ履歴' });
+  await expect(title).toHaveAttribute('src', 'https://maimaidx.jp/maimai-mobile/img/title_playlog.png');
+  await expect(title).toHaveCSS('width', '410px');
+  await expect(dialog.locator('.log-awakening img')).toHaveCount(5);
+  await expect(dialog.locator('.log-awakening').first()).toHaveText('0');
+  await expect(dialog.locator('img.log-new')).toHaveCount(2);
+  await expect(dialog.locator('img.log-stars')).toBeVisible();
+  await expect(dialog.getByRole('img', { name: 'RATING' })).toHaveAttribute('src', /rating_base_rainbow_kiwami\.png$/);
+  const toggle = dialog.getByRole('button', { name: '店舗名の表示' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle.locator('img')).toHaveAttribute('src', 'https://maimaidx.jp/maimai-mobile/img/btn_on.png');
+  await expect(dialog.getByText('Fixture Arcade')).toBeHidden();
 });

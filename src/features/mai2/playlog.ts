@@ -3,6 +3,11 @@ import type { Maimai2Playlog } from './models';
 
 export const scoreRanks = ['D', 'C', 'B', 'BB', 'BBB', 'A', 'AA', 'AAA', 'S', 'S+', 'SS', 'SS+', 'SSS', 'SSS+'];
 
+// Some charts use their catalog slot (0) instead of the playlog's UTAGE level (9).
+export function isUtage(level: number, musicId: number) {
+  return level === 9 || musicId >= 100_000;
+}
+
 export function jacketUrl(musicId: number) {
   const id = String(musicId).slice(-4).padStart(6, '0');
   return `${assetsHost}assets/mai2/jacket/UI_Jacket_${id}.webp`;
